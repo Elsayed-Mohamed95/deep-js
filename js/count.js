@@ -8,7 +8,7 @@ const count = (() => {
   // Copies of the game, the Android app, robots and tests are not counted.
   const on = !!SERVER.key && self === top && location.href.startsWith(LIVE) && !navigator.webdriver && !/bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent);
   const asked = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
-  // off = the player said no, sent = what this device has sent and on which day, wait = what is still to send.
+  // off = this device switched counting off when the game had a button for it, sent = what this device has sent and on which day, wait = what is still to send.
   const load = () => { let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch {} o = o && typeof o === 'object' ? o : {}; return { off: o.off === true, sent: { ...o.sent }, wait: Array.isArray(o.wait) ? o.wait.filter(n => typeof n === 'string') : [] }; };
   const save = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch { return false; } };
   const today = () => new Date().toLocaleDateString('sv'); // like 2026-12-31
@@ -42,13 +42,5 @@ const count = (() => {
     start(ids) { if (on) setTimeout(() => add('visitor', 'visit', `device:${device()}`, ...(ids.length ? ['player', ...solved(ids)] : [])), 4000); },
     // Called after the player's code ran in a level.
     ran(id, won, answer) { add('player', 'play', `start:${id}`, ...(won ? [`solve:${id}`] : []), ...(won && answer ? [`answer:${id}`] : [])); },
-    // The privacy note at the bottom of the map.
-    note() {
-      if (!on) return '';
-      const off = load().off;
-      return `<details id="counts"><summary>What the game counts</summary><p>The game counts visits, the kind of device, and which levels players start and finish. It sends no name and no code, and it uses no cookies. The numbers are only added to totals. They are kept by Supabase, which sees your internet address, as every website does.</p>${asked ? '<p>Your browser asks websites not to track you, so this device is not counted.</p>' : `<button id="nocount" aria-pressed="${off}">${off ? 'This device is not counted. Count it again' : 'Do not count this device'}</button>`}</details>`;
-    },
-    // Switches counting off or on for this device.
-    flip() { const o = load(); o.off = !o.off; o.wait = []; save(o); },
   };
 })();

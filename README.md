@@ -6,7 +6,7 @@ A free browser game that teaches JavaScript, from your first line of code to adv
 
 **On a phone:** open the same address. Android phones get an app to download. On an iPhone or iPad, the page shows how to add the game to the Home Screen. Both work without internet.
 
-Your progress and code are saved only on your device. The website adds visits and finished levels to anonymous totals, and you can switch that off at the bottom of the map. “Move my progress” at the bottom of the map carries it to another device.
+Your progress and code are saved only on your device. The website adds visits and finished levels to anonymous totals. Browsers that ask not to be tracked are not counted. “Move my progress” at the bottom of the map carries it to another device.
 
 ## Files
 
