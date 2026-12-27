@@ -287,6 +287,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
         });
         await p.goto(game + 'stats/index.html'); assert.equal(await p.locator('.tile').count(), 0);
         const go = async word => { await p.fill('#email', 'me@example.com'); await p.fill('#password', word); await p.click('#signin button'); };
+        await p.fill('#password', 'x'); await p.check('#peek'); assert.equal(await p.getAttribute('#password', 'type'), 'text'); await p.uncheck('#peek'); assert.equal(await p.getAttribute('#password', 'type'), 'password');
         await go('wrong'); await p.getByText('The email or password is wrong.').waitFor();
         await go('right'); await p.getByText('not the owner').waitFor(); assert.equal(await p.locator('.tile').count(), 0); status = 200;
         await go('right'); await p.waitForSelector('.tile'); assert.match(await p.locator('.tile').first().innerText(), /900/);
@@ -294,7 +295,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.ok(!/TOKEN|right|me@/.test(await p.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]))));
         if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/numbers-${viewport.width}.png`, fullPage: true });
-        await p.click('#out'); await p.waitForSelector('#signin'); assert.equal(await p.locator('.tile').count(), 0); assert.deepEqual(wrong, []); await c.close();
+        await p.click('#leave'); await p.waitForSelector('#signin'); assert.equal(await p.locator('.tile').count(), 0); assert.deepEqual(wrong, []); await c.close();
       }
     }],
   ];

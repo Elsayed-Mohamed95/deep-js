@@ -14,10 +14,11 @@
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/stats.css">
 <script src="../js/levels.js" defer></script>
+<script src="../js/art.js" defer></script>
 <script src="../js/count.js" defer></script>
 <script src="../js/stats.js" defer></script>
 </head>
-<body>
+<body class="deep">
 <main class="stats" id="stats">
 <form id="signin">
 <h1>Deep JS numbers</h1>
@@ -26,8 +27,9 @@
 <input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label>
 <input id="password" type="password" autocomplete="current-password" required>
-<button class="go">Sign in</button>
+<label class="check"><input id="peek" type="checkbox"> Show password</label>
 <p id="msg" role="alert"></p>
+<button class="go">Sign in</button>
 </form>
 </main>
 </body>
