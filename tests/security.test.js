@@ -249,7 +249,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
           const u = q.request().url();
           if (u.startsWith(SERVER.url)) { sent.push(q.request()); return broken ? q.abort() : q.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
           const f = served.get('/' + u.split(/[?#]/)[0].replace(LIVE, '')) || served.get('/index.html');
-          return q.fulfill({ contentType: TYPES[path.extname(f)], body: f.endsWith('count.js') && !server ? read('js/count.js').replace(/key: '[^']*'/, "key: ''") : f.endsWith('count.js') ? read('js/count.js').replace(/key: ''/, "key: 'sb_publishable_test'") : fs.readFileSync(f) });
+          return q.fulfill({ contentType: TYPES[path.extname(f)], body: f.endsWith('count.js') && !server ? read('js/count.js').replace(/key: '[^']*'/, "key: ''") : fs.readFileSync(f) });
         });
         await p.goto(LIVE); await p.waitForSelector('.hero'); return p;
       };
@@ -284,7 +284,6 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       for (const viewport of [{ width: 1280, height: 900 }, { width: 393, height: 780 }]) {
         const c = await browser.newContext({ viewport, serviceWorkers: 'block' }), p = await c.newPage(), wrong = [];
         p.on('pageerror', e => wrong.push(e.message)); p.on('console', m => { if (/Security Policy/.test(m.text())) wrong.push(m.text()); });
-        await c.route('**/js/count.js', q => q.fulfill({ contentType: 'text/javascript', body: read('js/count.js').replace(/key: ''/, "key: 'sb_publishable_test'") }));
         const days = Array.from({ length: 40 }, (_, i) => ({ day: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), visits: 20 + i * 7 % 23, players: 8 + i * 5 % 11, solved: 40 + i }));
         const totals = await page.evaluate(() => { const t = { visitor: 900, player: 400, 'device:computer': 500, 'device:android': 300, 'device:iphone': 100 }; LEVELS.forEach((l, n) => { t['start:' + l.id] = Math.round(400 * .97 ** n); t['solve:' + l.id] = Math.round(400 * .97 ** (n + 1)) - (n % 9 === 5 ? 6 : 0); t['answer:' + l.id] = n % 7; }); return t; });
         let status = 403;

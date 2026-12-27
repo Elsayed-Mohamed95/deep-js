@@ -1,7 +1,7 @@
 // Counts visits, players and finished levels, so the author can see how the game is used.
 // Only totals leave the device: no name, no id, no code. This device remembers what it already sent, so nothing is counted twice.
 // Both values are public by design. The server only lets them add to the totals, see stats/setup.sql.
-const SERVER = { url: 'https://your-project.supabase.co', key: '' };
+const SERVER = { url: 'https://rcrezcspzmxgxxxixjin.supabase.co', key: 'sb_publishable_K1cB2lu8Sa5kSnyQdGZNmA_FAiJ8FoA' };
 
 const count = (() => {
   const KEY = 'deepjs-count', LIVE = 'https://elsayed-mohamed95.github.io/deep-js/';
