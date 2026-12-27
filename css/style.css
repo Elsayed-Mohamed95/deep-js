@@ -40,6 +40,7 @@ code{font:.9em var(--mono);background:#0003;padding:.1em .35em;border-radius:5px
 .path .lock{cursor:default}.path .lock i{background:#0b1c2c;color:#c5d6e0;opacity:.75}
 .pearls{display:flex;gap:4px;height:12px}.pearls b{width:12px;height:12px;border-radius:50%;background:#0005}.pearls .on{background:#fff;box-shadow:inset -2px -2px 0 #b9c9e8}
 footer{padding:40px 20px 88px;text-align:center;background:#070d1d}footer p{max-width:60ch;margin:0 auto 16px}
+footer .copyright{margin:28px auto 0;font-size:15px;color:#c5d6e0}
 #up{position:fixed;z-index:4;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border-radius:50%;background:#fff;color:#12384c;box-shadow:0 3px 14px #0008}
 #up:hover{background:#dcecf2}#up:focus-visible{outline-color:var(--sun)}
 
