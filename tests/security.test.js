@@ -235,7 +235,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       await page.focus('#src'); await page.keyboard.press('Escape'); await page.keyboard.press('Tab'); assert.equal(await at(), 'run');
       await page.press('.bar a', 'Enter'); await page.waitForSelector('.hero'); assert.equal(await at(), 'H1');
     }],
-    ['22 Counting: totals only, once, never for copies of the game, and players can switch it off', async () => {
+    ['22 Counting: totals only, once, never for copies of the game, and never for devices that said no', async () => {
       const LIVE = 'https://elsayed-mohamed95.github.io/deep-js/', sent = []; let broken = false;
       const names = await page.evaluate(() => LEVELS.map(l => l.id)), sql = read('stats/setup.sql');
       for (const n of names) assert.ok(sql.includes(`'${n}'`), `Add the level ${n} to stats/setup.sql and run that file again in Supabase`);
@@ -262,10 +262,8 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       for (const b of posts()) assert.deepEqual(Object.keys(b), ['names']); // nothing else is in the message
       for (const r of sent) assert.ok(!r.headers().cookie && !r.headers().referer);
       await p.click('#run'); await p.waitForSelector('.win'); await p.reload(); await p.waitForTimeout(4500); assert.equal(all().length, 7); // the same things are not sent twice
-      await p.evaluate(() => { location.hash = 'map'; }); await p.click('#counts summary');
-      if (process.env.SHOTS) await p.locator('footer').screenshot({ path: process.env.SHOTS + '/counts.png' });
-      await p.click('#nocount'); assert.equal(await p.getAttribute('#nocount', 'aria-pressed'), 'true');
-      await p.evaluate(() => { count.ran('arguments', true, true); }); await p.waitForTimeout(300); assert.equal(all().length, 7); await p.context().close();
+      // A device that switched counting off, when the game had a button for it, stays uncounted.
+      await p.evaluate(() => { const o = JSON.parse(localStorage['deepjs-count']); o.off = true; localStorage['deepjs-count'] = JSON.stringify(o); }); await p.evaluate(() => { count.ran('arguments', true, true); }); await p.waitForTimeout(300); assert.equal(all().length, 7); await p.context().close();
 
       // Without internet the counts wait, and go later. Someone who played before is counted with the solved levels.
       sent.length = 0; broken = true; p = await live(() => { if (!localStorage.deepjs1) localStorage.deepjs1 = JSON.stringify({ done: { commands: 3 } }); });
@@ -274,7 +272,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
 
       sent.length = 0;
       p = await live(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); await p.context().close();
-      p = await live(null, false); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); assert.equal(await p.locator('#counts').count(), 0); await p.context().close();
+      p = await live(null, false); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); await p.context().close();
       assert.deepEqual(asked.filter(u => u.includes('supabase')), []); // the copy that all other sections used never sent anything
     }],
     ['23 Private page: no numbers without the owner, and the password is never saved', async () => {

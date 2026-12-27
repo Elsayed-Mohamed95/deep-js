@@ -148,6 +148,6 @@ main.boot{padding:24px}
 .get h2{font-size:24px;margin-bottom:8px}.get ol{margin:0 0 .8em;padding-left:22px}.get li{margin-bottom:4px}
 .get button:not(.go),.get .btn:not(.go){background:#14283a1f;color:inherit}.get :focus-visible{outline-color:#0a6070}
 .get button,.get .btn{margin:0 4px 8px 0}
-#move,#counts{max-width:60ch;margin:0 auto 16px}#move summary,#counts summary{cursor:pointer;font-weight:700;min-height:46px;padding:10px}
+#move{max-width:60ch;margin:0 auto 16px}#move summary{cursor:pointer;font-weight:700;min-height:46px;padding:10px}
 #move textarea{display:block;width:100%;height:90px;margin:0 0 12px;padding:10px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font:16px var(--mono);overflow-wrap:anywhere}
-#move button,#counts button{margin-bottom:10px}
+#move button{margin-bottom:10px}
