@@ -13,12 +13,16 @@ const outside = []; // every request that reaches the "other website"
 const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}/`)); });
 
 (async () => {
-  const other = await listen((q, r) => { outside.push(q.url); r.writeHead(200, { 'content-type': 'text/html', 'access-control-allow-origin': '*' }); r.end(`<iframe src="${decodeURIComponent(q.url.slice(2))}"></iframe>`); });
+  let framed = ''; // the page that the "other website" puts inside its own
+  const other = await listen((q, r) => { outside.push(q.url); r.writeHead(200, { 'content-type': 'text/html', 'access-control-allow-origin': '*' }); r.end(`<iframe src="${framed}"></iframe>`); });
   let down = false, changed = ''; // for the offline section
+  // Only files that were in the repository at the start are served, so an address can never reach another file.
+  const served = new Map(files().map(f => ['/' + path.relative(ROOT, f).split(path.sep).join('/'), f]));
+  served.set('/', path.join(ROOT, 'index.html'));
   const game = await listen((q, r) => {
     if (down) return q.socket.destroy();
-    const f = path.join(ROOT, q.url === '/' ? 'index.html' : path.normalize(q.url.split('?')[0]));
-    if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+    const f = served.get(q.url.split('?')[0]);
+    if (!f) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(changed && f.endsWith('app.js') ? read('js/app.js').replace('<h1>Dive into JavaScript</h1>', `<h1>${changed}</h1>`) : fs.readFileSync(f));
   });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
@@ -83,7 +87,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       assert.match(await play(`self.postMessage({ err: { name: "E", msg: "hi", line: ${JSON.stringify(EVIL)} } })`), /not a function/);
       const safe = await page.evaluate(evil => safeResult({ results: [{ t: evil, ok: 'yes' }], trace: [['a', 1.5]], err: { msg: {}, line: evil } }), EVIL);
       assert.equal(safe.err.line, 0); assert.equal(safe.results[0].ok, false); assert.deepEqual(safe.trace, [[0, 0, 0]]);
-      const p = await ctx.newPage(); await p.goto(other + '?' + encodeURIComponent(game)); // another site frames the game
+      const p = await ctx.newPage(); framed = game; await p.goto(other); // another site frames the game
       const inside = p.frameLocator('iframe'); await inside.getByText('Open the game').waitFor();
       assert.equal(await inside.locator('.hero, .level, #src').count(), 0); await p.close(); outside.length = 0;
       // All styles live in css/, so no page has a style attribute or a style tag.
