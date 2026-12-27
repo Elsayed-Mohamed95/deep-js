@@ -1,6 +1,6 @@
 // Keeps a copy of the game, so it opens without internet. With internet, players always get the newest files.
 const CACHE = 'deepjs';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/fonts.css', 'css/style.css', 'js/levels.js', 'js/runner.js', 'js/art.js', 'js/install.js', 'js/app.js',
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/fonts.css', 'css/style.css', 'js/levels.js', 'js/runner.js', 'js/art.js', 'js/install.js', 'js/count.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-apple.png',
   'fonts/jetbrains-mono-latin-ext.woff2', 'fonts/jetbrains-mono-latin.woff2', 'fonts/lilita-one-latin-ext.woff2',
   'fonts/lilita-one-latin.woff2', 'fonts/nunito-sans-latin-ext.woff2', 'fonts/nunito-sans-latin.woff2',
@@ -17,8 +17,8 @@ addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  // The Android app and its version number are never copied.
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.includes('/app/')) return;
+  // The Android app, its version number and the private numbers page are never copied.
+  if (e.request.method !== 'GET' || u.origin !== location.origin || /\/(app|stats)\//.test(u.pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
