@@ -7,6 +7,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const files = (d = ROOT) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => ['.git', 'node_modules'].includes(e.name) ? [] : e.isDirectory() ? files(path.join(d, e.name)) : [path.join(d, e.name)]);
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const site = files().map(f => path.relative(ROOT, f)).filter(f => /\.(html|js|css)$/.test(f) && !f.startsWith('tests'));
+// The address and public key of the server that keeps the totals.
+const SERVER = new Function(read('js/count.js').match(/const SERVER = .*/)[0] + 'return SERVER')();
 const EVIL = '<img src=x onerror=window.PWN=1>';
 
 const outside = []; // every request that reaches the "other website"
@@ -78,7 +80,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
     ['5 XSS: strict policy, no page errors, and HTML from a player stays text', async () => {
       const csp = await page.getAttribute('meta[http-equiv="Content-Security-Policy"]', 'content');
       // The page may ask only for the files that search engines and PageSpeed look for. Everything else stays closed.
-      const home = 'https://elsayed-mohamed95.github.io/', asks = ['robots.txt', 'llms.txt', '.well-known/ai-catalog.json', '.well-known/ard.json'].map(f => home + f).join(' ');
+      const home = 'https://elsayed-mohamed95.github.io/', asks = ['robots.txt', 'llms.txt', '.well-known/ai-catalog.json', '.well-known/ard.json'].map(f => home + f).concat(SERVER.url + '/rest/v1/rpc/count_events').join(' ');
       assert.ok(csp.includes("default-src 'none'") && csp.includes(`connect-src ${asks};`) && !/unsafe|\*|https?:/.test(csp.replace(asks, '')), csp);
       assert.equal(await page.getAttribute('meta[name=referrer]', 'content'), 'no-referrer');
       await open('#free'); assert.deepEqual(errors, []);
@@ -130,7 +132,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
     ['13 Hygiene: no secrets or key files in the repository', async () => {
       for (const f of files()) {
         assert.ok(!/\.(p12|jks|keystore|pem|key|env|apk)$|signing-password/.test(f) || f === path.join(ROOT, 'app', 'DeepJS.apk'), f);
-        if (/\.(js|json|html|css|md|yml)$/.test(f)) assert.ok(!/-----BEGIN [A-Z ]*PRIVATE|gh[pousr]_[A-Za-z0-9]{30}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}/.test(fs.readFileSync(f, 'utf8')), f);
+        if (/\.(js|json|html|css|md|yml|sql)$/.test(f) && f !== __filename) assert.ok(!/-----BEGIN [A-Z ]*PRIVATE|gh[pousr]_[A-Za-z0-9]{30}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|sb_secret_\w|service_role/.test(fs.readFileSync(f, 'utf8')), f);
       }
     }],
     ['14 Game: all levels work, empty answers lose, and a real win is saved', async () => {
@@ -201,7 +203,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
     }],
     ['19 Offline: the whole game opens without internet, and changes arrive with it', async () => {
       const list = read('sw.js').match(/FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map(f => f.slice(1, -1));
-      const need = files().map(f => path.relative(ROOT, f)).filter(f => /\.(html|js|css|json|png|woff2|webmanifest)$/.test(f) && f !== 'sw.js' && !/^(app|tests)\//.test(f));
+      const need = files().map(f => path.relative(ROOT, f)).filter(f => /\.(html|js|css|json|png|woff2|webmanifest)$/.test(f) && f !== 'sw.js' && !/^(app|tests|stats)\//.test(f) && !/^(js|css)\/stats\./.test(f));
       assert.deepEqual(list.filter(f => f !== './').sort(), need.sort());
       const c = await browser.newContext(), p = await c.newPage(); await p.goto(game); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForSelector('.hero');
       assert.equal(await p.evaluate(async () => !!navigator.serviceWorker.controller && (await caches.open('deepjs').then(c => c.keys())).some(r => r.url.includes('/app/'))), false);
@@ -232,6 +234,76 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       assert.match(await page.locator('#' + await page.getAttribute('#src', 'aria-describedby')).textContent(), /Escape, then Tab/);
       await page.focus('#src'); await page.keyboard.press('Escape'); await page.keyboard.press('Tab'); assert.equal(await at(), 'run');
       await page.press('.bar a', 'Enter'); await page.waitForSelector('.hero'); assert.equal(await at(), 'H1');
+    }],
+    ['22 Counting: totals only, once, never for copies of the game, and players can switch it off', async () => {
+      const LIVE = 'https://elsayed-mohamed95.github.io/deep-js/', sent = []; let broken = false;
+      const names = await page.evaluate(() => LEVELS.map(l => l.id)), sql = read('stats/setup.sql');
+      for (const n of names) assert.ok(sql.includes(`'${n}'`), `Add the level ${n} to stats/setup.sql and run that file again in Supabase`);
+      const live = async (init, server = true) => {
+        const c = await browser.newContext({ serviceWorkers: 'block' }), p = await c.newPage();
+        await c.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { value: false }));
+        await c.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { value: navigator.userAgent.replace('Headless', '') }));
+        if (init) await c.addInitScript(init);
+        // The real address, answered from the local files. Nothing reaches the real server.
+        await c.route('**/*', q => {
+          const u = q.request().url();
+          if (u.startsWith(SERVER.url)) { sent.push(q.request()); return broken ? q.abort() : q.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
+          const f = served.get('/' + u.split(/[?#]/)[0].replace(LIVE, '')) || served.get('/index.html');
+          return q.fulfill({ contentType: TYPES[path.extname(f)], body: f.endsWith('count.js') && !server ? read('js/count.js').replace(/key: '[^']*'/, "key: ''") : fs.readFileSync(f) });
+        });
+        await p.goto(LIVE); await p.waitForSelector('.hero'); return p;
+      };
+      const posts = () => sent.filter(r => r.method() === 'POST').map(r => r.postDataJSON()), all = () => posts().flatMap(b => b.names).sort();
+      const wait = async (p, n) => { for (let i = 0; i < 60 && all().length < n; i++) await p.waitForTimeout(100); await p.waitForTimeout(200); };
+      const solve = async p => { const [id, a] = await p.evaluate(() => [LEVELS[0].id, LEVELS[0].a]); await p.evaluate(id => { location.hash = id; }, id); await p.fill('#src', a); await p.click('#run'); await p.waitForSelector('.win'); };
+
+      let p = await live(); await wait(p, 3); assert.deepEqual(all(), ['device:computer', 'visit', 'visitor']);
+      await solve(p); await wait(p, 7); assert.deepEqual(all(), ['device:computer', 'play', 'player', 'solve:commands', 'start:commands', 'visit', 'visitor']);
+      for (const b of posts()) assert.deepEqual(Object.keys(b), ['names']); // nothing else is in the message
+      for (const r of sent) assert.ok(!r.headers().cookie && !r.headers().referer);
+      await p.click('#run'); await p.waitForSelector('.win'); await p.reload(); await p.waitForTimeout(4500); assert.equal(all().length, 7); // the same things are not sent twice
+      await p.evaluate(() => { location.hash = 'map'; }); await p.click('#counts summary');
+      if (process.env.SHOTS) await p.locator('footer').screenshot({ path: process.env.SHOTS + '/counts.png' });
+      await p.click('#nocount'); assert.equal(await p.getAttribute('#nocount', 'aria-pressed'), 'true');
+      await p.evaluate(() => { count.ran('arguments', true, true); }); await p.waitForTimeout(300); assert.equal(all().length, 7); await p.context().close();
+
+      // Without internet the counts wait, and go later. Someone who played before is counted with the solved levels.
+      sent.length = 0; broken = true; p = await live(() => { if (!localStorage.deepjs1) localStorage.deepjs1 = JSON.stringify({ done: { commands: 3 } }); });
+      await wait(p, 6); broken = false; sent.length = 0; await p.evaluate(() => count.ran('arguments', true, true)); await wait(p, 10);
+      assert.deepEqual(all(), ['answer:arguments', 'device:computer', 'play', 'player', 'solve:arguments', 'solve:commands', 'start:arguments', 'start:commands', 'visit', 'visitor']); await p.context().close();
+
+      sent.length = 0;
+      p = await live(() => Object.defineProperty(navigator, 'globalPrivacyControl', { value: true })); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); await p.context().close();
+      p = await live(null, false); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); assert.equal(await p.locator('#counts').count(), 0); await p.context().close();
+      assert.deepEqual(asked.filter(u => u.includes('supabase')), []); // the copy that all other sections used never sent anything
+    }],
+    ['23 Private page: no numbers without the owner, and the password is never saved', async () => {
+      const html = read('stats/index.html'), csp = html.match(/Security-Policy" content="([^"]*)"/)[1], can = ['/auth/v1/token', '/rest/v1/rpc/read_report'].map(f => SERVER.url + f).join(' ');
+      assert.ok(csp.includes("default-src 'none'") && csp.includes(`connect-src ${can};`) && !/unsafe|\*|https?:/.test(csp.replace(can, '')), csp);
+      assert.match(html, /noindex/); assert.ok(!/stats\//.test(read('index.html') + read('js/app.js')));
+      for (const viewport of [{ width: 1280, height: 900 }, { width: 393, height: 780 }]) {
+        const c = await browser.newContext({ viewport, serviceWorkers: 'block' }), p = await c.newPage(), wrong = [];
+        p.on('pageerror', e => wrong.push(e.message)); p.on('console', m => { if (/Security Policy/.test(m.text())) wrong.push(m.text()); });
+        const days = Array.from({ length: 40 }, (_, i) => ({ day: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), visits: 20 + i * 7 % 23, players: 8 + i * 5 % 11, solved: 40 + i }));
+        const totals = await page.evaluate(() => { const t = { visitor: 900, player: 400, 'device:computer': 500, 'device:android': 300, 'device:iphone': 100 }; LEVELS.forEach((l, n) => { t['start:' + l.id] = Math.round(400 * .97 ** n); t['solve:' + l.id] = Math.round(400 * .97 ** (n + 1)) - (n % 9 === 5 ? 6 : 0); t['answer:' + l.id] = n % 7; }); return t; });
+        let status = 403;
+        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type' };
+        await c.route(SERVER.url + '/**', q => {
+          const r = q.request(); if (r.method() === 'OPTIONS') return q.fulfill({ status: 200, headers: cors });
+          if (r.url().includes('/auth/')) { const ok = r.postDataJSON().password === 'right'; return q.fulfill({ status: ok ? 200 : 400, headers: cors, json: ok ? { access_token: 'TOKEN' } : {} }); }
+          assert.equal(r.headers().authorization, 'Bearer TOKEN'); return q.fulfill({ status, headers: cors, json: status === 200 ? { today: days.at(-1).day, totals, days } : {} });
+        });
+        await p.goto(game + 'stats/index.html'); assert.equal(await p.locator('.tile').count(), 0);
+        const go = async word => { await p.fill('#email', 'me@example.com'); await p.fill('#password', word); await p.click('#signin button'); };
+        await go('wrong'); await p.getByText('The email or password is wrong.').waitFor();
+        await go('right'); await p.getByText('not the owner').waitFor(); assert.equal(await p.locator('.tile').count(), 0); status = 200;
+        await go('right'); await p.waitForSelector('.tile'); assert.match(await p.locator('.tile').first().innerText(), /900/);
+        assert.equal(await p.locator('.cols-day').first().locator('span').count(), 30); await p.click('[data-days="7"]'); assert.equal(await p.locator('.cols-day').first().locator('span').count(), 7); await p.click('[data-days="30"]');
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.ok(!/TOKEN|right|me@/.test(await p.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]))));
+        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/numbers-${viewport.width}.png`, fullPage: true });
+        await p.click('#out'); await p.waitForSelector('#signin'); assert.equal(await p.locator('.tile').count(), 0); assert.deepEqual(wrong, []); await c.close();
+      }
     }],
   ];
   let bad = 0;

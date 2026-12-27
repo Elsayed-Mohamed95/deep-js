@@ -6,7 +6,7 @@ A free browser game that teaches JavaScript, from your first line of code to adv
 
 **On a phone:** open the same address. Android phones get an app to download. On an iPhone or iPad, the page shows how to add the game to the Home Screen. Both work without internet.
 
-Your progress is saved only on your device. “Move my progress” at the bottom of the map carries it to another device.
+Your progress and code are saved only on your device. The website adds visits and finished levels to anonymous totals, and you can switch that off at the bottom of the map. “Move my progress” at the bottom of the map carries it to another device.
 
 ## Files
 
@@ -15,6 +15,8 @@ Your progress is saved only on your device. “Move my progress” at the bottom
 - `js/runner.js`: runs the player's code safely in a Web Worker
 - `js/app.js`: the screens, the editor and saved progress
 - `js/install.js`: offers the phone app
+- `js/count.js`: counts visits and finished levels, as totals without names
+- `stats/`, `js/stats.js`: the author's private page with the totals, and the database rules behind it
 - `js/art.js`: the drawings
 - `css/`: all styles, and the list of fonts
 - `fonts/`, `icons/`: font files and app icons
