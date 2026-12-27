@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<title>Build your own app for real | Deep JS</title>
+<meta name="description" content="Put your own small JavaScript app on the internet, step by step.">
+<meta name="author" content="Elsayed-Mohamed95">
+<meta name="theme-color" content="#0b152c">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="guide">
+<p><a class="btn" href="../index.html#map">Back to the game</a></p>
+<h1>Build your own app for real</h1>
+<p>You built Fish finder in the game. Now write your own app like it, about something you like, such as films, football teams or recipes. Then put it on the internet at your own address. It is free, and you can do it in a browser on a computer or a phone.</p>
+<p><a class="btn go" href="index.html">See the finished app</a></p>
+
+<h2>1. Make a home for your files</h2>
+<ol>
+<li>Sign in at <a href="https://github.com" rel="noopener noreferrer">github.com</a>, or make a free account.</li>
+<li>Make a <b>new repository</b>. A repository is a folder for one project. Give it a short name, such as <code>film-finder</code>.</li>
+<li>Choose <b>Public</b>, turn on <b>Add README</b>, and press <b>Create repository</b>. Public means that anyone can read the files, so never put passwords in them.</li>
+</ol>
+
+<h2>2. Write your six files</h2>
+<p>In your repository, press <b>Add file</b>, then <b>Create new file</b>. Type the file name, write your code, and press <b>Commit changes</b>. Do this once for each file. The names must match exactly, with small letters.</p>
+<p>Here are the six files of Fish finder, so you can see how they fit together. They belong to the owner of Deep JS. Learn from them, but write your own code and do not publish a copy.</p>
+<div id="files"></div>
+
+<h2>3. Put it on the internet</h2>
+<ol>
+<li>In your repository, open <b>Settings</b>, then <b>Pages</b>.</li>
+<li>Under <b>Source</b>, choose <b>Deploy from a branch</b>.</li>
+<li>Choose the branch <b>main</b> and the folder <b>/ (root)</b>, then press <b>Save</b>.</li>
+<li>Wait up to 10 minutes, then open the Pages settings again and press <b>Visit site</b>.</li>
+</ol>
+
+<h2>If it does not work</h2>
+<ul>
+<li><b>The page says “Loading...” and never changes:</b> a file name is wrong or a <code>.js</code> file has a mistake. On a computer, press F12 and open <b>Console</b> to read the error.</li>
+<li><b>The page says that the data did not load:</b> check that your <code>.json</code> file is there and has no missing comma.</li>
+<li><b>You opened <code>index.html</code> from your own computer:</b> browsers do not allow import and fetch there. Use the address from GitHub Pages.</li>
+</ul>
+
+<h2>Ideas to make it better</h2>
+<ol>
+<li>Add more items to your <code>.json</code> file. You do not need to change any JavaScript.</li>
+<li>Sort the list, for example by name or by year. <code>sort</code> can do it.</li>
+<li>Search on every key press. Listen for <code>"input"</code> on the box instead of <code>"click"</code> on the button.</li>
+</ol>
+</main>
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "deep-js-security-tests",
+  "private": true,
+  "author": "Elsayed-Mohamed95",
+  "scripts": { "test": "node security.test.js" },
+  "dependencies": { "playwright-core": "1.66.1" }
+}

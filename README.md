@@ -1,0 +1,34 @@
+# Deep JS
+
+A free browser game that teaches JavaScript, from your first line of code to advanced topics. You write real code to steer a submarine and beat sea creatures across 114 levels.
+
+**Play it:** https://elsayed-mohamed95.github.io/deep-js/
+
+**On a phone:** open the same address. Android phones get an app to download. On an iPhone or iPad, the page shows how to add the game to the Home Screen. Both work without internet.
+
+Your progress is saved only on your device. “Move my progress” at the bottom of the map carries it to another device.
+
+## Files
+
+- `index.html`: the page that loads the game
+- `js/levels.js`: every lesson, task and check
+- `js/runner.js`: runs the player's code safely in a Web Worker
+- `js/app.js`: the screens, the editor and saved progress
+- `js/install.js`: offers the phone app
+- `js/art.js`: the drawings
+- `css/`: all styles, and the list of fonts
+- `fonts/`, `icons/`: font files and app icons
+- `sw.js`, `manifest.webmanifest`: let the game work without internet and on the Home Screen
+- `app/`: the Android app and its newest version number
+- `project/`: the finished app of the final project, and a guide to build your own app
+- `tests/`: the checks to run before every change
+
+There is nothing to install or build. Open `index.html` in a browser to play. The app in `project/` needs a web server, because browsers block `import` and `fetch` on local files.
+
+## Author
+
+Made by [Elsayed-Mohamed95](https://github.com/Elsayed-Mohamed95).
+
+## No AI training
+
+All rights reserved. You may not use this site, its lessons or its code to train, test or improve AI models, or copy them into a dataset for that purpose. See [LICENSE](LICENSE).

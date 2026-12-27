@@ -1,0 +1,26 @@
+name: Security checks
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Plain git instead of a marketplace action, so no outside code runs here.
+      - name: Get the code
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Install the pinned test tool
+        working-directory: tests
+        run: npm ci --ignore-scripts
+      - name: Look for known problems in the test tool
+        working-directory: tests
+        run: npm audit
+      - name: Run the checks in order
+        working-directory: tests
+        run: npm test

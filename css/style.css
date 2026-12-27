@@ -1,0 +1,152 @@
+:root{color-scheme:dark;--sun:#ffcf33;--coral:#ff7a66;--ink:#f2fbfc;--deep:#07131f;--z:#0a7486;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--head:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0b152c;color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0 0 .8em}
+a{color:inherit}
+button,.btn{font:700 16px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:#ffffff24;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{background:#ffffff38}
+.go{background:var(--sun);color:#1c2430;box-shadow:0 4px 0 #b87c0c}
+.go:hover{background:#ffdb63}.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b87c0c}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}h1:focus{outline:0}
+code,pre,textarea,.ed,.crt{font-variant-ligatures:none!important}
+code{font:.9em var(--mono);background:#0003;padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
+
+/* Dive map */
+.hero{position:relative;height:clamp(440px,62vw,600px);overflow:hidden;color:#12293a}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero div,header.boot div{position:relative;max-width:1160px;margin:auto;padding:clamp(28px,5vw,60px) 20px}
+.hero h1,header.boot h1{font-size:clamp(38px,6.4vw,68px);max-width:9em}
+.hero p,header.boot p{font-size:18px;max-width:27em;margin:12px 0 18px;font-weight:600}
+.hero nav{display:flex;flex-wrap:wrap;gap:12px}.hero .btn:not(.go){background:#12293a;color:#fff}
+/* Zones outside the screen are drawn only when the player gets near them, so the map opens fast. */
+.zone{background:var(--z);padding:clamp(30px,5vw,58px) 20px;content-visibility:auto;contain-intrinsic-size:auto 380px}
+.zone>div{max-width:1160px;margin:auto;display:grid;grid-template-columns:200px 1fr;gap:clamp(20px,4vw,56px);align-items:center}
+.zone:nth-child(odd)>div{grid-template-columns:1fr 200px}.zone:nth-child(odd) .who{order:2}
+.who{width:100%;display:block}
+.zone h2{font-size:clamp(28px,4vw,40px)}
+.zone p{margin:6px 0 20px;max-width:60ch}
+.tag{font-weight:800;color:#fff0bd}
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.n6{grid-template-columns:repeat(6,1fr)}.n7{grid-template-columns:repeat(7,1fr)}.n9{grid-template-columns:repeat(9,1fr)}
+.path::before{content:"";position:absolute;left:10%;right:10%;top:31px;border-top:5px dotted #ffffff59}
+.path a{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;text-decoration:none;font-weight:700;font-size:15px;line-height:1.25;padding:0 4px;border-radius:12px}
+.path i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:400 25px var(--head);background:#fff;color:#12384c;box-shadow:inset 0 -7px 0 #0002}
+.path li:last-child i{border-radius:20px}
+.path .done i{background:#7fe3d0}.path .now i{background:var(--sun);outline:5px solid #fff6}
+.path .lock{cursor:default}.path .lock i{background:#0b1c2c;color:#c5d6e0;opacity:.75}
+.pearls{display:flex;gap:4px;height:12px}.pearls b{width:12px;height:12px;border-radius:50%;background:#0005}.pearls .on{background:#fff;box-shadow:inset -2px -2px 0 #b9c9e8}
+footer{padding:40px 20px 88px;text-align:center;background:#070d1d}footer p{max-width:60ch;margin:0 auto 16px}
+#up{position:fixed;z-index:4;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;border-radius:50%;background:#fff;color:#12384c;box-shadow:0 3px 14px #0008}
+#up:hover{background:#dcecf2}#up:focus-visible{outline-color:var(--sun)}
+
+/* The sea gets darker from zone to zone. Each zone is named after its creature. */
+.sea-crab{--z:#0a7486}
+.sea-star{--z:#0a6f80}
+.sea-puffer{--z:#086a84}
+.sea-turtle{--z:#0a5f80}
+.sea-clam{--z:#0b5a7c}
+.sea-octopus{--z:#0b5277}
+.sea-chest{--z:#0b4c74}
+.sea-jelly{--z:#0d466c}
+.sea-eel{--z:#10406a}
+.sea-screen{--z:#0e3a5f}
+.sea-gull{--z:#123a62}
+.sea-shark{--z:#0e2e50}
+.sea-whale{--z:#0d284a}
+.sea-angler{--z:#0d223f}
+.sea-kraken{--z:#0b152c}
+.sea-ray{--z:#121032}
+.sea-lighthouse{--z:#8f3a2a}
+
+/* Progress */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.prog{background:var(--sun);color:#1c2430;padding:clamp(26px,4vw,40px) 20px}
+.prog>div{max-width:1160px;margin:auto;display:grid;grid-template-columns:auto 1fr auto;gap:24px clamp(24px,5vw,64px);align-items:center}
+.prog h2{font-size:26px}.prog h3{font-size:20px;margin-bottom:10px}.prog p{margin:0;font-weight:600;font-size:15px}
+.prog .big{font:400 clamp(56px,7vw,80px)/1 var(--head)}
+.bars{display:grid;gap:14px}
+.meter{display:grid;grid-template-columns:1fr auto;gap:4px 10px}.meter div{grid-column:1/-1;height:16px;border-radius:8px;background:#1c243030;overflow:hidden}.meter i{display:block;height:100%;border-radius:8px;background:#0a6070;width:calc(var(--fill)*1%);transition:width .5s}
+.slim{width:150px;font-size:14px}.slim div{height:8px;background:#0005}.slim i{background:var(--sun)}
+.week ol{list-style:none;display:flex;gap:8px;margin:0 0 8px;padding:0}.week li{flex:1;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:700;position:relative}
+.week i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#1c243026;font:400 17px var(--head)}.week .hit i{background:#0a6070;color:#fff}
+.zone h2 small{font:800 16px "Nunito Sans",system-ui,sans-serif;white-space:nowrap;margin-left:8px}
+@media(max-width:900px){.prog>div{grid-template-columns:auto 1fr}.week{grid-column:1/-1}}
+@media(max-width:560px){.prog>div{grid-template-columns:minmax(0,1fr)}.slim{width:88px}.slim b{display:none}}
+
+/* Level */
+.level{min-height:100vh;background:var(--z);padding:12px 20px 48px}
+.level>*{max-width:1280px;margin-inline:auto}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:14px}.bar span{flex:1;font-weight:700}.bar .btn{background:#0003}.bar .btn:hover{background:#0005}
+.cols{display:grid;gap:22px 36px}
+.lesson h1{font-size:clamp(32px,4.6vw,44px);margin-bottom:14px}
+.lesson pre{background:#0004;padding:14px;border-radius:12px;overflow-x:auto;font:15px/1.55 var(--mono);margin:0 0 18px}
+.lesson .m{color:#bccdd8}
+.lesson h2{font-size:21px;margin-bottom:6px}
+.task{background:#fff;color:#14283a;border-radius:16px;padding:16px 18px}.task p{margin:0}.task code{background:#dcecf2}
+.hint{background:var(--sun);color:#1c2430;border-radius:16px;padding:14px 18px;margin-top:12px}.hint p{margin:0}
+.stage{position:relative;border-radius:18px 18px 0 0;overflow:hidden;background:linear-gradient(#ffffff2e,#ffffff0a),#0b4a63;isolation:isolate}
+.stage>svg{display:block;width:100%;height:auto;max-height:340px}
+.foe{position:absolute;top:12px;right:16px;text-align:right;font-weight:800;font-size:15px}
+.hp{display:flex;gap:5px;justify-content:flex-end;margin-top:4px}.hp b{width:22px;height:10px;border-radius:5px;background:#0006}.hp .on{background:var(--coral)}
+#hero,#foe,.shot{transition:transform .28s ease-out,opacity .3s}
+/* app.js sets --x and --y, the square of the submarine on the map. Every square is 60 wide. */
+#hero{transform:translate(calc(var(--x,0)*60px),calc(var(--y,0)*60px))}
+.shot.fly{transform:translate(300px,-10px)}.taken{opacity:0}
+#foe.charge{transform:translate(-210px,0)}#foe.beaten{transform:translate(330px,-60px);opacity:0}
+.ouch{animation:ouch .3s}@keyframes ouch{30%{translate:9px 0}60%{translate:-9px 0}}
+.bob,.idle{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{translate:0 -9px}}
+.crt{margin:0;padding:18px 20px;min-height:210px;background:#07202a;border:14px solid #8fa3ae;border-bottom-width:24px;border-radius:18px 18px 0 0;color:#c9ffe9;font:16px/1.5 var(--mono)}
+.crt h2{font:700 24px var(--mono);margin:0 0 8px}.crt p{margin:0 0 8px;padding:5px 10px;border-radius:6px;background:#0f3440}
+.crt .on{background:var(--sun);color:#1c2430}.crt .broken{background:var(--coral);color:#2b0a05}
+.crt span{display:inline-block;padding:7px 14px;border-radius:8px;margin:0 8px 8px 0;vertical-align:middle}.crt .bt{background:#6ff0c0;color:#07202a;font-weight:700}.crt .in{border:2px solid #6ff0c0;min-width:150px;min-height:40px}
+.crt ul{margin:4px 0;padding-left:24px}
+.ed{background:var(--deep);max-height:460px;overflow:auto;padding:14px 0;display:flex;align-items:flex-start;font:16px/1.6 var(--mono);tab-size:2}
+.tabs{display:flex;overflow-x:auto;gap:4px;background:#0d1e2d;padding:8px 10px 0}.tabs button{font:700 15px var(--mono);min-height:44px;border-radius:10px 10px 0 0;padding:8px 14px}.tabs [aria-pressed=true]{background:var(--deep);box-shadow:inset 0 3px 0 var(--sun)}
+.nums{position:sticky;left:0;z-index:1;background:var(--deep);color:#8299aa;text-align:right;padding:0 12px;min-width:46px;white-space:pre;user-select:none}.nums b{color:#1c0a06;background:var(--coral);border-radius:4px;padding:0 3px}
+.code{position:relative;flex:1 0 auto;min-width:calc(100% - 46px)}
+.code pre,.code textarea{margin:0;padding:0 20px 0 0;border:0;font:inherit;white-space:pre;letter-spacing:0;tab-size:2}
+.code pre{min-height:9.6em;pointer-events:none}
+.code textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;overflow:hidden;background:none;color:transparent;caret-color:var(--sun);outline:0}
+.ed:focus-within{box-shadow:inset 0 0 0 2px var(--sun)}
+.k{color:#ff9fc6}.s{color:#ffd97a}.n{color:#9fe8ff}.m{color:#92a9b8}.f{color:#7fe3d0}
+/* Only for devices with a mouse, which usually have a real keyboard. */
+.esc{display:none;margin:0;background:var(--deep);color:#a9bccb;padding:0 14px 10px;font-size:14px}@media(hover:hover){.esc{display:block}}
+.keys{display:flex;overflow-x:auto;gap:6px;background:var(--deep);padding:6px 10px}.keys button{min-width:44px;min-height:44px;padding:4px;font:16px var(--mono)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;background:#0d1e2d;padding:12px;border-radius:0 0 18px 18px}.acts .go{flex:1 1 130px}
+#out{margin-top:14px;display:grid;gap:12px}
+#out>div{background:#07131fcc;border-radius:14px;padding:14px 16px}
+#out ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#out li{padding-left:28px;position:relative}#out li::before{position:absolute;left:0;font-weight:800}
+.ok::before{content:"✓";color:#7fe3d0}.no::before{content:"✕";color:var(--coral)}
+#out small{display:block;font-size:15px;color:#cfe0ea}
+#out .err{background:var(--coral);color:#2b0a05}.err p{margin:4px 0 0}
+#out .win{background:var(--sun);color:#1c2430}.win h2{font-size:28px;margin-bottom:4px}.win .btn{background:#12293a;color:#fff;margin-top:6px}
+#out pre{margin:4px 0 0;font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.keys{display:none}}
+@media(max-width:1000px){
+.path[class]{grid-template-columns:1fr;gap:10px}.path::before{left:29px;right:auto;top:20px;bottom:20px;border-top:0;border-left:5px dotted #ffffff59}
+.path a{grid-template-columns:64px 1fr auto;justify-items:start;align-items:center;text-align:left;font-size:17px;gap:14px}}
+@media(max-width:640px){
+.zone{contain-intrinsic-size:auto 820px}
+.zone>div,.zone:nth-child(odd)>div{grid-template-columns:1fr;gap:10px}.zone .who,.zone:nth-child(odd) .who{order:0;width:120px}
+.foe{position:static;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#0004}.stage{display:flex;flex-direction:column-reverse}
+.hero{height:600px}.level{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+main.boot{padding:24px}
+
+/* Guide for the real project */
+.guide{max-width:760px;margin:auto;padding:24px 20px 60px}.guide h1{font-size:clamp(34px,6vw,52px);margin:20px 0 14px}.guide h2{font-size:28px;margin:38px 0 12px}.guide li{margin:0 0 10px}
+.guide section{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:20px}.guide h3{font:700 18px var(--mono)}.guide pre{grid-column:1/-1;margin:0;padding:14px;border-radius:12px;background:var(--deep);font:15px/1.55 var(--mono);overflow:auto;max-height:340px}
+
+/* Phone app card and moving progress */
+.get{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;max-height:calc(100vh - 24px);overflow:auto;margin:auto;background:#fff;color:#14283a;border-radius:20px;padding:20px;box-shadow:0 8px 40px #000a}
+.get h2{font-size:24px;margin-bottom:8px}.get ol{margin:0 0 .8em;padding-left:22px}.get li{margin-bottom:4px}
+.get button:not(.go),.get .btn:not(.go){background:#14283a1f;color:inherit}.get :focus-visible{outline-color:#0a6070}
+.get button,.get .btn{margin:0 4px 8px 0}
+#move{max-width:60ch;margin:0 auto 16px}#move summary{cursor:pointer;font-weight:700;min-height:46px;padding:10px}
+#move textarea{display:block;width:100%;height:90px;margin:0 0 12px;padding:10px;border:0;border-radius:12px;background:var(--deep);color:var(--ink);font:16px var(--mono);overflow-wrap:anywhere}
+#move button{margin-bottom:10px}
