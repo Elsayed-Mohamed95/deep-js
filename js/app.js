@@ -20,22 +20,6 @@ const clean = o => ({
 let S = clean();
 try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch {}
 const local = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-const merge = o => { o = clean(o); for (const k in o.done) S.done[k] = Math.max(S.done[k] || 0, o.done[k]); for (const k in o.days) S.days[k] = Math.max(S.days[k] || 0, o.days[k]); S.code = { ...o.code, ...S.code }; S.help = { ...o.help, ...S.help }; local(); };
-// The progress as one line of text, to carry it to another device or into the phone app.
-const MARK = 'DEEPJS:';
-const progressCode = () => MARK + btoa(Array.from(new TextEncoder().encode(JSON.stringify(S)), b => String.fromCharCode(b)).join(''));
-function addProgress(text) {
-  text = text.replace(/\s/g, '');
-  if (!text.startsWith(MARK)) return false;
-  try { merge(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.slice(MARK.length)), c => c.charCodeAt())))); } catch { return false; }
-  return true;
-}
-async function copyProgress() {
-  const box = $('#pcode'); box.value = progressCode();
-  try { await navigator.clipboard.writeText(box.value); return true; } catch {}
-  $('#move').open = true; box.select(); // older browsers can only copy text that is selected
-  return document.execCommand('copy');
-}
 
 // ---------- Dive map ----------
 // A level opens when the one before it is solved, also across zones. Solved levels stay open, even when new levels are added before them.
@@ -72,16 +56,11 @@ function home() {
   app.innerHTML = `<header class="hero">${HERO}<div><h1>Dive into JavaScript</h1><p>${solved ? 'Welcome back. Your submarine is waiting where you left it.' : `Write real code to steer a submarine and beat sea creatures. ${LEVELS.length} levels, from your first line to expert.`}</p><nav><a class="btn go" href="#${n ? n.id : 'free'}">${n ? (solved ? `Continue: ${n.t}` : 'Start diving') : 'Open water'}</a><a class="btn" href="#free">Free practice</a></nav></div></header>${progress(solved, pearls)}<main>${
     ZONES.map(z => `<section class="zone sea-${z.who}"><div>${pic(z.who, 'who')}<div><span class="tag">${z.stage}: ${z.topic}</span><h2>${z.name} <small>${tally(z.levels) === z.levels.length ? 'Cleared' : shut(z) ? 'Locked' : `${tally(z.levels)} of ${z.levels.length}`}</small></h2><p>${z.about}${shut(z) ? ` <b>Finish ${ZONES[z.levels[0].zi - 1].name} to open this zone.</b>` : ''}</p><ol class="path n${z.levels.length}">${
       z.levels.map(l => { const d = S.done[l.id], o = open(l); return `<li><a class="${d ? 'done' : l === n ? 'now' : o ? '' : 'lock'}" ${o ? `href="#${l.id}"` : 'aria-disabled="true"'}><i>${l.n + 1}</i><span>${l.t}${o ? '' : ' (locked)'}</span><span class="pearls" ${d ? `role="img" aria-label="${d} of 3 pearls"` : ''}>${d ? [1, 2, 3].map(x => `<b class="${x <= d ? 'on' : ''}"></b>`).join('') : ''}</span></a></li>`; }).join('')}</ol></div></div></section>`).join('')
-  }</main><footer><p>Each level opens when you finish the one before it.</p><p>Your progress and code are saved only on this device.</p><details id="move"><summary>Move my progress</summary><p>Copy your progress here, then paste it into Deep JS on another device or in the phone app. Nothing you solved there is lost.</p><textarea id="pcode" aria-label="Progress code" placeholder="Paste your progress here" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="pcopy">Copy my progress</button> <button id="padd">Add pasted progress</button><p id="pmsg" aria-live="polite"></p></details>${phoneApp.button}<button id="wipe">Reset my progress</button><p class="copyright">© 2026 Elsayed Mohamed. All rights reserved.</p></footer><button id="up" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  }</main><footer><p>Each level opens when you finish the one before it.</p><p>Your progress and code are saved only on this device.</p>${phoneApp.button}<button id="wipe">Reset my progress</button><p class="copyright">© 2026 Elsayed Mohamed. All rights reserved.</p></footer><button id="up" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   fitScene(); fillBars(); if (moved) showUp();
   // The button hides at the top, so the keyboard focus moves up too.
   $('#up').onclick = () => { scrollTo(0, 0); $('.hero .go').focus({ preventScroll: true }); };
-  $('#pcopy').onclick = async () => { $('#pmsg').textContent = await copyProgress() ? 'Copied. Now paste it in the other place.' : 'Copy the selected text yourself.'; };
-  $('#padd').onclick = () => {
-    if (!addProgress($('#pcode').value)) { $('#pmsg').textContent = 'This is not a complete progress code. Copy it again.'; return; }
-    home(); $('#move').open = true; $('#pmsg').textContent = `Done. You now have ${tally(LEVELS)} solved levels.`;
-  };
-  phoneApp.show(app, solved, copyProgress);
+  phoneApp.show(app, solved);
   $('#wipe').onclick = e => {
     if (e.target.dataset.sure) { S = clean(); local(); home(); scrollTo(0, 0); }
     else { e.target.dataset.sure = 1; e.target.textContent = 'Press again to delete all progress and code'; }

@@ -187,21 +187,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       assert.equal(await inside.locator('.get, #getapp').count(), 0); await inside.context().close();
       assert.ok(Number.isInteger(JSON.parse(read('app/version.json')).versionCode));
     }],
-    ['18 Moving progress: a copied code adds levels, keeps better ones, and bad codes are refused', async () => {
-      const put = async S => { await page.evaluate(S => localStorage.setItem('deepjs1', JSON.stringify(S)), S); await open(); await page.click('#move summary'); };
-      const saved = () => page.evaluate(() => JSON.parse(localStorage.deepjs1)), [x, y] = await page.evaluate(() => [LEVELS[0].id, LEVELS[1].id]);
-      await put({ done: { [x]: 3, [y]: 1 }, code: { [x]: 'const fish = "🐟 سمكة";' }, days: { '2026-01-01': 2 } });
-      await page.click('#pcopy'); const code = await page.inputValue('#pcode'); assert.match(code, /^DEEPJS:/);
-      await put({ done: { [x]: 1, [y]: 2 } });
-      for (const bad of ['', 'hello', 'DEEPJS:%%%', code.slice(0, -9)]) { await page.fill('#pcode', bad); await page.click('#padd'); await page.getByText('not a complete progress code').waitFor(); }
-      assert.deepEqual((await saved()).done, { [x]: 1, [y]: 2 });
-      await page.fill('#pcode', code); await page.click('#padd'); await page.getByText('You now have 2 solved levels').waitFor();
-      const s = await saved(); assert.deepEqual(s.done, { [x]: 3, [y]: 2 }); assert.match(s.code[x], /سمكة/); assert.equal(s.days['2026-01-01'], 2);
-      const evil = 'DEEPJS:' + Buffer.from(JSON.stringify({ done: { [x]: EVIL, [EVIL]: 3 }, code: { [EVIL]: 'x' } })).toString('base64');
-      await page.fill('#pcode', evil); await page.click('#padd'); await page.waitForTimeout(200); assert.equal(await pwned(), undefined); assert.deepEqual((await saved()).done, s.done);
-      await page.evaluate(() => localStorage.clear());
-    }],
-    ['19 Offline: the whole game opens without internet, and changes arrive with it', async () => {
+    ['18 Offline: the whole game opens without internet, and changes arrive with it', async () => {
       const list = read('sw.js').match(/FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map(f => f.slice(1, -1));
       const need = files().map(f => path.relative(ROOT, f)).filter(f => /\.(html|js|css|json|png|woff2|webmanifest)$/.test(f) && f !== 'sw.js' && !/^(app|tests|stats)\//.test(f) && !/^(js|css)\/stats\./.test(f));
       assert.deepEqual(list.filter(f => f !== './').sort(), need.sort());
@@ -213,7 +199,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       down = false; changed = 'Changed title';
       await p.goto('about:blank'); await p.goto(game); await p.waitForFunction(() => document.querySelector('.hero h1')?.textContent === 'Changed title'); changed = ''; await c.close();
     }],
-    ['20 Back to top: the button appears after scrolling down and goes back up, also with the keyboard', async () => {
+    ['19 Back to top: the button appears after scrolling down and goes back up, also with the keyboard', async () => {
       for (const viewport of [{ width: 393, height: 780 }, { width: 1280, height: 800 }]) {
         const c = await browser.newContext({ viewport, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(), up = p.locator('#up');
         await p.goto(game); await p.waitForSelector('.hero'); assert.equal(await up.isVisible(), false);
@@ -228,14 +214,14 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
         await c.close();
       }
     }],
-    ['21 Keyboard: a new page starts at its title, and Escape then Tab leaves the editor', async () => {
+    ['20 Keyboard: a new page starts at its title, and Escape then Tab leaves the editor', async () => {
       const at = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
       await open(); await page.press('.path a[href]', 'Enter'); await page.waitForSelector('.level'); assert.equal(await at(), 'H1');
       assert.match(await page.locator('#' + await page.getAttribute('#src', 'aria-describedby')).textContent(), /Escape, then Tab/);
       await page.focus('#src'); await page.keyboard.press('Escape'); await page.keyboard.press('Tab'); assert.equal(await at(), 'run');
       await page.press('.bar a', 'Enter'); await page.waitForSelector('.hero'); assert.equal(await at(), 'H1');
     }],
-    ['22 Counting: totals only, once, never for copies of the game, and never for devices that said no', async () => {
+    ['21 Counting: totals only, once, never for copies of the game, and never for devices that said no', async () => {
       const LIVE = 'https://elsayed-mohamed95.github.io/deep-js/', sent = []; let broken = false;
       const names = await page.evaluate(() => LEVELS.map(l => l.id)), sql = read('stats/setup.sql');
       for (const n of names) assert.ok(sql.includes(`'${n}'`), `Add the level ${n} to stats/setup.sql and run that file again in Supabase`);
@@ -275,7 +261,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       p = await live(null, false); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); await p.context().close();
       assert.deepEqual(asked.filter(u => u.includes('supabase')), []); // the copy that all other sections used never sent anything
     }],
-    ['23 Private page: no numbers without the owner, and the password is never saved', async () => {
+    ['22 Private page: no numbers without the owner, and the password is never saved', async () => {
       const html = read('stats/index.html'), csp = html.match(/Security-Policy" content="([^"]*)"/)[1], can = ['/auth/v1/token', '/rest/v1/rpc/read_report'].map(f => SERVER.url + f).join(' ');
       assert.ok(csp.includes("default-src 'none'") && csp.includes(`connect-src ${can};`) && !/unsafe|\*|https?:/.test(csp.replace(can, '')), csp);
       assert.match(html, /noindex/); assert.ok(!/stats\//.test(read('index.html') + read('js/app.js')));
