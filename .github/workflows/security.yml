@@ -10,10 +10,14 @@ jobs:
     timeout-minutes: 10
     steps:
       # Plain git instead of a marketplace action, so no outside code runs here.
+      # The job's own read-only token also opens the code while the repository is private.
       - name: Get the code
+        env:
+          TOKEN: ${{ github.token }}
         run: |
           git init -q .
-          git fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="Authorization: Basic $AUTH" fetch -q --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
       - name: Install the pinned test tool
         working-directory: tests
