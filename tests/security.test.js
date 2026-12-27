@@ -221,7 +221,15 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       await page.focus('#src'); await page.keyboard.press('Escape'); await page.keyboard.press('Tab'); assert.equal(await at(), 'run');
       await page.press('.bar a', 'Enter'); await page.waitForSelector('.hero'); assert.equal(await at(), 'H1');
     }],
-    ['21 Counting: totals only, once, never for copies of the game, and never for devices that said no', async () => {
+    ['21 Map: only the zone with the next level starts open, and the progress bars lead to each part', async () => {
+      const opened = () => page.evaluate(() => [...document.querySelectorAll('.zone')].flatMap((z, i) => z.querySelector('details').open ? [i] : []));
+      await open(); assert.deepEqual(await opened(), [0]);
+      await page.evaluate(() => localStorage.setItem('deepjs1', JSON.stringify({ done: Object.fromEntries(ZONES[0].levels.map(l => [l.id, 3])) }))); await open(); assert.deepEqual(await opened(), [1]);
+      await page.press('.zone summary', 'Enter'); assert.deepEqual(await opened(), [0, 1]); assert.equal(await page.locator('.path a.done').first().isVisible(), true);
+      await page.press('[data-stage=Advanced]', 'Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'stage-Advanced');
+      await page.evaluate(() => localStorage.clear());
+    }],
+    ['22 Counting: totals only, once, never for copies of the game, and never for devices that said no', async () => {
       const LIVE = 'https://elsayed-mohamed95.github.io/deep-js/', sent = []; let broken = false;
       const names = await page.evaluate(() => LEVELS.map(l => l.id)), sql = read('stats/setup.sql');
       for (const n of names) assert.ok(sql.includes(`'${n}'`), `Add the level ${n} to stats/setup.sql and run that file again in Supabase`);
@@ -261,7 +269,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       p = await live(null, false); await solve(p); await p.waitForTimeout(4500); assert.equal(sent.length, 0); await p.context().close();
       assert.deepEqual(asked.filter(u => u.includes('supabase')), []); // the copy that all other sections used never sent anything
     }],
-    ['22 Private page: no numbers without the owner, and the password is never saved', async () => {
+    ['23 Private page: no numbers without the owner, and the password is never saved', async () => {
       const html = read('stats/index.html'), csp = html.match(/Security-Policy" content="([^"]*)"/)[1], can = ['/auth/v1/token', '/rest/v1/rpc/read_report'].map(f => SERVER.url + f).join(' ');
       assert.ok(csp.includes("default-src 'none'") && csp.includes(`connect-src ${can};`) && !/unsafe|\*|https?:/.test(csp.replace(can, '')), csp);
       assert.match(html, /noindex/); assert.ok(!/stats\//.test(read('index.html') + read('js/app.js')));

@@ -22,9 +22,12 @@ const ART = {
 };
 const pic = (k, cls = '') => `<svg class="${cls}" viewBox="-14 -6 228 212" aria-hidden="true">${ART[k]}</svg>`;
 const weeds = c => `<g fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"><path d="M40 300q-24-40 0-74t0-70M72 300q18-30 2-56t4-44M744 300q-20-36 2-66t-4-64M770 300q14-24 2-46"/></g>`;
-const HERO = `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff9d76"/><stop offset="1" stop-color="#ffe3ae"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#27a9b5"/><stop offset="1" stop-color="#0a7486"/></linearGradient></defs>
+const HERO = `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ff9d76"/><stop offset="1" stop-color="#ffe3ae"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#27a9b5"/><stop offset="1" stop-color="#08687a"/></linearGradient><linearGradient id="ray" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
 <rect width="1200" height="560" fill="url(#sky)"/><circle cx="905" cy="215" r="88" fill="#fff3cf"/><path d="M0 268q60-40 130-16 50-52 120-12 60-22 96 28H0zM1010 262q40-44 96-16 50-30 94 0v28h-190z" fill="#fff" opacity=".55"/>
 <path d="M640 300q36-70 92-78 50 6 76 44 40-6 66 34z" fill="#d97b6c"/><path d="M732 222q50 6 76 44 40-6 66 34H770q-14-50-38-78z" fill="#b75c5c"/><path d="M0 300q50-18 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v260H0z" fill="#54c6c6"/><path d="M0 322q60-20 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0v240H0z" fill="url(#sea)"/>
-<path d="M760 322l-120 238h150l60-238zM940 322l30 238h130L1010 322z" fill="#fff" opacity=".09"/>
+<path d="M760 322l-120 238h150l60-238zM940 322l30 238h130L1010 322z" fill="url(#ray)"/>
 <g class="bob"><g transform="translate(800 312) scale(1.12)">${ART.sub}</g></g><g fill="#c6f3f2" opacity=".7"><circle cx="776" cy="420" r="8"/><circle cx="752" cy="396" r="5"/><circle cx="764" cy="366" r="4"/></g>
-<g fill="#ff8a6e"><path d="M640 470q22-18 46 0l14-12v26l-14-12q-24 16-46-2z"/><path d="M700 512q16-13 34 0l10-9v19l-10-9q-18 12-34-1z"/></g><g fill="#075b6b"><path d="M0 560q80-60 190-34t170 34zM1010 560q80-54 190-46v46z"/></g><g fill="none" stroke="#ff6b57" stroke-width="14" stroke-linecap="round"><path d="M1110 536v-60M1110 508q-26-4-26-34M1110 496q26-4 26-38"/></g></svg>`;
+<g fill="#ff8a6e"><path d="M640 470q22-18 46 0l14-12v26l-14-12q-24 16-46-2z"/><path d="M700 512q16-13 34 0l10-9v19l-10-9q-18 12-34-1z"/></g></svg>`;
+// Small line icons, all drawn the same way.
+const ICON = { lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', check: 'M5 12.5l4.5 4.5L19 7.5', down: 'M6 9l6 6 6-6', up: 'M12 20V5M5 12l7-7 7 7', back: 'M20 12H5M12 5l-7 7 7 7' };
+const icon = k => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
