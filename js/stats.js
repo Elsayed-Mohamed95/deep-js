@@ -38,7 +38,7 @@ function lastDays() {
 }
 const nice = day => new Date(day).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const tile = (name, value, more) => `<div class="tile"><h2>${name}</h2><p class="big">${value}</p><p>${more}</p></div>`;
-const bar = (name, value, share) => `<li><span>${name}</span><b>${value}</b><div><i data-fill="${share}"></i></div></li>`;
+const bar = (name, value, share, sea = '', art = '') => `<li class="${sea}">${art}<span>${name}</span><b>${value}</b><div><i data-fill="${share}"></i></div></li>`;
 function columns(id, title, days, key, unit) {
   const top = Math.max(1, ...days.map(d => d[key])), sum = days.reduce((a, d) => a + d[key], 0);
   const best = days.reduce((a, d) => d[key] > a[key] ? d : a);
@@ -55,15 +55,15 @@ function show() {
   const hard = levels.filter(x => x.stuck).sort((a, b) => b.stuck - a.stuck || b.stuck / b.start - a.stuck / a.start).slice(0, 8);
   const devices = [['Computer', 'computer'], ['Android', 'android'], ['iPhone or iPad', 'iphone']].map(([n, k]) => [n, t(`device:${k}`)]), all = devices.reduce((a, d) => a + d[1], 0);
   const finished = levels.at(-1).solve;
-  $('#stats').innerHTML = `<header><div><h1 tabindex="-1">Deep JS numbers</h1><p>${report.days.length ? `Counted since ${nice(report.days[0].day)}` : 'Nothing is counted yet'}</p></div><div><button id="again">Refresh</button> <button id="out">Sign out</button></div></header>
-<div class="tiles">${tile('Visitors', fmt(visitors), `${fmt(now.visits)} today`)}${tile('Players', fmt(players), `${fmt(now.players)} today, ${part(players, visitors)}% of visitors`)}${tile('Average progress', `${part(solved, players * LEVELS.length)}%`, `${each.toFixed(1)} of ${LEVELS.length} levels for each player`)}${tile('Finished the course', fmt(finished), `${fmt(solved)} levels solved by everyone`)}</div>
+  $('#stats').innerHTML = `<header>${pic('sub', 'sub')}<div><h1 tabindex="-1">Deep JS numbers</h1><p>${report.days.length ? `Counted since ${nice(report.days[0].day)}` : 'Nothing is counted yet'}</p></div><div><button id="again">Refresh</button> <button id="leave">Sign out</button></div></header>
+<section class="tiles" aria-label="Totals">${tile('Visitors', fmt(visitors), `${fmt(now.visits)} today`)}${tile('Players', fmt(players), `${fmt(now.players)} today, ${part(players, visitors)}% of visitors`)}${tile('Average progress', `${part(solved, players * LEVELS.length)}%`, `${each.toFixed(1)} of ${LEVELS.length} levels for each player`)}${tile('Finished the course', fmt(finished), `${fmt(solved)} levels solved by everyone`)}</section>
 <div class="range" role="group" aria-label="Days to show">${[7, 30, 90].map(n => `<button data-days="${n}" aria-pressed="${n === range}">${n} days</button>`).join('')}</div>
 <div class="pair">${columns('r1', 'Visitors each day', days, 'visits', 'visitors')}${columns('r2', 'Players each day', days, 'players', 'players')}</div>
-<details class="card"><summary>Show the days as a table</summary>${table(['Day', 'Visitors', 'Players', 'Levels solved'], [...days].reverse().map(d => [nice(d.day), fmt(d.visits), fmt(d.players), fmt(d.solved)]))}</details>
-<div class="pair"><section class="card"><h2>How far players get</h2><p>Players who finished the last level of each zone.</p><ol class="rows">${ZONES.map(z => { const n = levels[z.levels.at(-1).n].solve; return bar(esc(z.topic), `${fmt(n)} (${part(n, players)}%)`, part(n, players)); }).join('')}</ol></section>
-<div><section class="card"><h2>Where players stop</h2><p>Started, but not finished yet. These lessons may need more help.</p>${hard.length ? `<ol class="rows">${hard.map(x => bar(`${x.l.n + 1}. ${x.l.t}`, `${fmt(x.stuck)} of ${fmt(x.start)}`, part(x.stuck, x.start))).join('')}</ol>` : '<p>Nobody is stuck yet.</p>'}</section>
-<section class="card"><h2>Devices</h2><p>What visitors use the first time.</p><ul class="rows">${devices.map(([n, v]) => bar(n, `${fmt(v)} (${part(v, all)}%)`, part(v, all))).join('')}</ul></section></div></div>
-<details class="card"><summary>Show every level</summary>${table(['Level', 'Started', 'Solved', 'Used the answer'], levels.map(x => [`${x.l.n + 1}. ${x.l.t}`, fmt(x.start), fmt(x.solve), fmt(x.answer)]))}</details>
+<details class="card"><summary>Show the days as a table${icon('down')}</summary>${table(['Day', 'Visitors', 'Players', 'Levels solved'], [...days].reverse().map(d => [nice(d.day), fmt(d.visits), fmt(d.players), fmt(d.solved)]))}</details>
+<section class="card"><h2>How far players get</h2><p>Players who finished the last level of each zone.</p><ol class="rows dive-rows">${ZONES.map(z => { const n = levels[z.levels.at(-1).n].solve; return bar(`${esc(z.topic)}<small>${esc(z.name)}</small>`, `${fmt(n)} (${part(n, players)}%)`, part(n, players), `sea-${z.who}`, pic(z.who, 'who')); }).join('')}</ol></section>
+<div class="pair"><section class="card"><h2>Where players stop</h2><p>Started, but not finished yet. These lessons may need more help.</p>${hard.length ? `<ol class="rows">${hard.map(x => bar(`${x.l.n + 1}. ${x.l.t}`, `${fmt(x.stuck)} of ${fmt(x.start)}`, part(x.stuck, x.start))).join('')}</ol>` : '<p>Nobody is stuck yet.</p>'}</section>
+<section class="card"><h2>Devices</h2><p>What visitors use the first time.</p><ul class="rows">${devices.map(([n, v]) => bar(n, `${fmt(v)} (${part(v, all)}%)`, part(v, all))).join('')}</ul></section></div>
+<details class="card"><summary>Show every level${icon('down')}</summary>${table(['Level', 'Started', 'Solved', 'Used the answer'], levels.map(x => [`${x.l.n + 1}. ${x.l.t}`, fmt(x.start), fmt(x.solve), fmt(x.answer)]))}</details>
 <p class="fine">One person on two devices counts as two. The Android app is not counted. Anyone can send false counts to a public game, so treat the numbers as a good guide, not as proof.</p><p id="msg" role="alert"></p>`;
   document.querySelectorAll('[data-fill]').forEach(e => e.style.setProperty('--fill', e.dataset.fill));
   document.querySelectorAll('.cols-day').forEach(c => {
@@ -72,7 +72,7 @@ function show() {
     c.onpointerleave = rest; rest();
   });
   $('.range').onclick = e => { const n = +e.target.dataset.days; if (n) { range = n; show(); $(`[data-days="${n}"]`).focus(); } };
-  $('#out').onclick = () => { token = ''; report = null; location.reload(); };
+  $('#leave').onclick = () => { token = ''; report = null; location.reload(); };
   $('#again').onclick = async () => {
     try { report = await ask('/rest/v1/rpc/read_report', {}, token); show(); $('#again').focus(); }
     catch (err) { if (err.status === 401) location.reload(); else $('#msg').textContent = problem(err); } // after an hour, sign in again
@@ -81,7 +81,9 @@ function show() {
 
 if (self !== top) $('#stats').textContent = 'Open this page in its own tab.';
 else {
+  $('#signin').insertAdjacentHTML('afterbegin', pic('sub', 'sub'));
   $('#signin').onsubmit = signIn;
+  $('#peek').onchange = e => { $('#password').type = e.target.checked ? 'text' : 'password'; };
   if (!SERVER.key) $('#msg').textContent = 'The page is not connected to Supabase yet.';
 }
 }
