@@ -32,17 +32,31 @@ let view = null;
 const dayKey = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const tally = ls => ls.filter(l => S.done[l.id]).length;
 function streak() { let n = 0, b = S.days[dayKey()] ? 0 : 1; while (S.days[dayKey(b)]) { n++; b++; } return n; }
-const meter = (name, n, of, cls = '') => `<div class="meter ${cls}"><b>${name}</b><span>${n} of ${of}</span><div role="progressbar" aria-label="${name}" aria-valuenow="${n}" aria-valuemin="0" aria-valuemax="${of}"><i data-fill="${n / of * 100}"></i></div></div>`;
+const STAGES = [...new Set(ZONES.map(z => z.stage))];
 // How full each bar is depends on the player, so only that number is set here. style.css does the rest.
 const fillBars = () => app.querySelectorAll('[data-fill]').forEach(e => e.style.setProperty('--fill', e.dataset.fill));
 function progress(count, pearls) {
   const run = streak(), week = [6, 5, 4, 3, 2, 1, 0].map(b => { const d = new Date(); d.setDate(d.getDate() - b); const n = S.days[dayKey(b)] || 0; return `<li class="${n ? 'hit' : ''}"><i>${n || ''}</i><span>${b ? d.toLocaleDateString('en', { weekday: 'short' }) : 'Today'}</span><em class="sr">${n} solved</em></li>`; }).join('');
-  return `<section class="prog" id="progress" aria-label="Your progress"><div><div class="sum"><h2>Your progress</h2><p class="big">${Math.round(count / LEVELS.length * 100)}%</p><p>${count} of ${LEVELS.length} levels, ${pearls} of ${LEVELS.length * 3} pearls</p></div><div class="bars">${['Beginner', 'Intermediate', 'Advanced'].map(st => { const ls = LEVELS.filter(l => l.zone.stage === st); return meter(st, tally(ls), ls.length); }).join('')}</div><div class="week"><h3>${run ? `${run} day${run > 1 ? 's' : ''} in a row` : 'Solve a level to start a streak'}</h3><ol>${week}</ol><p>Levels solved each day</p></div></div></section>`;
+  const jump = st => { const ls = LEVELS.filter(l => l.zone.stage === st), n = tally(ls); return `<button class="meter" data-stage="${st}"><b>${st}</b><span>${n} of ${ls.length}</span><span class="track"><i data-fill="${n / ls.length * 100}"></i></span></button>`; };
+  return `<section class="prog" id="progress" aria-label="Your progress"><div class="sum"><h2>Your progress</h2><p class="big">${Math.round(count / LEVELS.length * 100)}%</p><p>${count} of ${LEVELS.length} levels<br>${pearls} of ${LEVELS.length * 3} pearls</p></div><div class="bars" role="group" aria-label="Go to a part of the map">${STAGES.map(jump).join('')}</div><div class="week"><h3>${run ? `${run} day${run > 1 ? 's' : ''} in a row` : 'Solve a level to start a streak'}</h3><ol>${week}</ol><p>Levels solved each day</p></div></section>`;
+}
+
+// Some titles start with the kind of level, such as "Boss: sonar". The map shows the kind as a small label.
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const levelName = t => { const m = t.match(/^(Boss|Final boss|Bug hunt|Challenge|Step \d): (.+)$/); return m ? `<small>${m[1]}</small>${cap(m[2])}` : t; };
+function levelRow(l, n) {
+  const d = S.done[l.id], o = open(l), state = d ? 'done' : l === n ? 'now' : o ? '' : 'lock';
+  return `<li><a class="${state}" ${o ? `href="#${l.id}"` : 'aria-disabled="true"'}><i>${l.n + 1}</i><span>${levelName(l.t)}${o ? '' : '<em class="sr"> (locked)</em>'}</span>${d ? `<span class="pearls" role="img" aria-label="${d} of 3 pearls">${[1, 2, 3].map(x => `<b class="${x <= d ? 'on' : ''}"></b>`).join('')}</span>` : o ? '' : icon('lock')}</a></li>`;
+}
+// A zone is one stop of the dive. Only the zone with the next level starts open, so the map stays short.
+function zoneStop(z, n) {
+  const got = tally(z.levels), all = z.levels.length, state = got === all ? 'clear' : shut(z) ? 'shut' : 'here', [a, b] = [z.levels[0].n + 1, z.levels[all - 1].n + 1];
+  return `<section class="zone sea-${z.who} ${state}"><details${n && n.zone === z ? ' open' : ''}><summary>${pic(z.who, 'who')}<span><span class="tag">${z.topic}, levels ${a}–${b}</span><h3>${z.name}</h3></span><span class="badge">${state === 'clear' ? icon('check') + 'Cleared' : state === 'shut' ? icon('lock') + 'Locked' : `${got} of ${all}`}</span>${icon('down')}</summary><div class="inside"><p>${z.about}${state === 'shut' ? ` <b>Finish ${ZONES[z.levels[0].zi - 1].name} to open this zone.</b>` : ''}</p><ol class="path">${z.levels.map(l => levelRow(l, n)).join('')}</ol></div></details></section>`;
 }
 
 // On narrow screens, crop the picture around the submarine.
 const narrow = matchMedia('(max-width: 640px)');
-const fitScene = () => { const e = $('.scene'); if (e) e.setAttribute('viewBox', narrow.matches ? '690 0 440 560' : '0 0 1200 560'); };
+const fitScene = () => { const e = $('.scene'); if (e) e.setAttribute('viewBox', narrow.matches ? '700 0 420 560' : '0 0 1200 560'); };
 addEventListener('resize', fitScene);
 // The map is long, so a button to go back up appears after the first screen.
 let moved = false; // asking for the scroll position is slow while the page is being built, so wait for the first scroll
@@ -53,13 +67,13 @@ function home() {
   view = null;
   const n = next(), solved = LEVELS.filter(l => S.done[l.id]).length, pearls = LEVELS.reduce((a, l) => a + (S.done[l.id] || 0), 0);
   document.title = 'Deep JS: learn JavaScript by playing';
-  app.innerHTML = `<header class="hero">${HERO}<div><h1>Dive into JavaScript</h1><p>${solved ? 'Welcome back. Your submarine is waiting where you left it.' : `Write real code to steer a submarine and beat sea creatures. ${LEVELS.length} levels, from your first line to expert.`}</p><nav><a class="btn go" href="#${n ? n.id : 'free'}">${n ? (solved ? `Continue: ${n.t}` : 'Start diving') : 'Open water'}</a><a class="btn" href="#free">Free practice</a></nav></div></header>${progress(solved, pearls)}<main>${
-    ZONES.map(z => `<section class="zone sea-${z.who}"><div>${pic(z.who, 'who')}<div><span class="tag">${z.stage}: ${z.topic}</span><h2>${z.name} <small>${tally(z.levels) === z.levels.length ? 'Cleared' : shut(z) ? 'Locked' : `${tally(z.levels)} of ${z.levels.length}`}</small></h2><p>${z.about}${shut(z) ? ` <b>Finish ${ZONES[z.levels[0].zi - 1].name} to open this zone.</b>` : ''}</p><ol class="path n${z.levels.length}">${
-      z.levels.map(l => { const d = S.done[l.id], o = open(l); return `<li><a class="${d ? 'done' : l === n ? 'now' : o ? '' : 'lock'}" ${o ? `href="#${l.id}"` : 'aria-disabled="true"'}><i>${l.n + 1}</i><span>${l.t}${o ? '' : ' (locked)'}</span><span class="pearls" ${d ? `role="img" aria-label="${d} of 3 pearls"` : ''}>${d ? [1, 2, 3].map(x => `<b class="${x <= d ? 'on' : ''}"></b>`).join('') : ''}</span></a></li>`; }).join('')}</ol></div></div></section>`).join('')
-  }</main><footer><p>Each level opens when you finish the one before it.</p><p>Your progress and code are saved only on this device.</p>${phoneApp.button}<button id="wipe">Reset my progress</button><p class="copyright">© 2026 Elsayed Mohamed. All rights reserved.</p></footer><button id="up" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  app.innerHTML = `<header class="hero">${HERO}<div><h1>Dive into JavaScript</h1><p>${solved ? 'Welcome back. Your submarine is waiting where you left it.' : `Write real code to steer a submarine and beat sea creatures. ${LEVELS.length} levels, from your first line to expert.`}</p><nav><a class="btn go" href="#${n ? n.id : 'free'}">${n ? `${solved ? 'Continue' : 'Start diving'}<small>Level ${n.n + 1}: ${cap(n.t.replace(/^.*: /, ''))}</small>` : 'Open water'}</a><a class="btn" href="#free">Free practice</a></nav></div></header><main class="dive">${progress(solved, pearls)}${
+    STAGES.map(st => `<div class="stop"><h2 id="stage-${st}" tabindex="-1">${st}</h2>${ZONES.filter(z => z.stage === st).map(z => zoneStop(z, n)).join('')}</div>`).join('')
+  }</main><footer><p>Each level opens when you finish the one before it.</p><p>Your progress and code are saved only on this device.</p>${phoneApp.button}<button id="wipe">Reset my progress</button><p class="copyright">© 2026 Elsayed Mohamed. All rights reserved.</p></footer><button id="up" aria-label="Back to top" title="Back to top" hidden>${icon('up')}</button>`;
   fitScene(); fillBars(); if (moved) showUp();
   // The button hides at the top, so the keyboard focus moves up too.
   $('#up').onclick = () => { scrollTo(0, 0); $('.hero .go').focus({ preventScroll: true }); };
+  $('.bars').onclick = e => { const b = e.target.closest('button'); if (b) { const h = $('#stage-' + b.dataset.stage); h.scrollIntoView(); h.focus({ preventScroll: true }); } };
   phoneApp.show(app, solved);
   $('#wipe').onclick = e => {
     if (e.target.dataset.sure) { S = clean(); local(); home(); scrollTo(0, 0); }
@@ -157,15 +171,16 @@ async function play(l, r, alive) {
 
 // ---------- Level ----------
 let ticket = 0;
-const lvBar = () => meter('Course', tally(LEVELS), LEVELS.length, 'slim');
+// One mark for each level of the zone: solved, this one, or still to do.
+const zoneSteps = l => `<div class="steps" role="img" aria-label="${tally(l.zone.levels)} of ${l.zone.levels.length} levels solved in this zone">${l.zone.levels.map(x => `<i class="${S.done[x.id] ? 'hit' : ''}${x === l ? ' at' : ''}"></i>`).join('')}</div>`;
 function level(l) {
   view = l; badLine = 0; ticket++;
   document.title = `${l.t} | Deep JS`;
-  app.innerHTML = `<main class="level sea-${l.zone.who}"><nav class="bar"><a class="btn" href="#map">Map</a><span>${l.free ? 'Free practice' : `${l.zone.name}, level ${l.n + 1} of ${LEVELS.length}`}</span>${l.free ? '' : `<div id="lp">${lvBar()}</div>`}</nav><div class="cols"><section class="lesson"><h1>${l.t}</h1>${l.l}${l.x ? `<pre tabindex="0" aria-label="Example code">${paint(l.x)}</pre>` : ''}${l.free ? '' : `<div class="task"><h2>Your mission</h2><p>${l.q}</p></div>`}<div id="hint" class="hint" hidden><h2>Hint</h2><p>${l.h || ''}</p></div></section>
+  app.innerHTML = `<main class="level sea-${l.zone.who}"><nav class="bar"><a class="btn" href="#map">${icon('back')}Map</a><span>${l.free ? 'Free practice' : `${l.zone.name}<small>Level ${l.n + 1} of ${LEVELS.length}</small>`}</span>${l.free ? '' : `<div id="lp">${zoneSteps(l)}</div>`}</nav><div class="cols"><section class="lesson"><h1>${levelName(l.t)}</h1>${l.l}${l.x ? `<pre tabindex="0" aria-label="Example code">${paint(l.x)}</pre>` : ''}${l.free ? '' : `<div class="task"><h2>Your mission</h2><p>${l.q}</p></div>`}<div id="hint" class="hint" hidden><h2>Hint</h2><p>${l.h || ''}</p></div></section>
 <section>${stage(l)}${l.f ? `<div class="tabs" id="tabs" role="group" aria-label="Your files">${l.f.map((n, i) => `<button data-i="${i}">${n}</button>`).join('')}</div>` : ''}<div class="ed"><div class="nums" id="nums" aria-hidden="true"></div><div class="code"><pre id="ink" aria-hidden="true"></pre><textarea id="src" maxlength="20000" aria-label="Your code" aria-describedby="esc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div><p class="esc" id="esc">To leave the editor with the keyboard, press Escape, then Tab.</p>
 <div class="keys" id="keys" aria-label="Symbols">${['{', '}', '(', ')', '[', ']', ';', '=', '"', '`', '$', '=>', '<', '>', '.', '&', '|', '!'].map(k => `<button tabindex="-1">${esc(k)}</button>`).join('')}<button tabindex="-1" data-k="  ">Tab</button></div>
 <div class="acts"><button class="go" id="run">Run code</button>${l.free ? '' : '<button id="help">Hint</button><button id="sol" hidden>Show answer</button>'}<button id="reset">Start over</button></div><div id="out" aria-live="polite"></div></section></div></main>`;
-  fillBars(); wireEditor(l); resetStage(l);
+  wireEditor(l); resetStage(l);
   $('#run').onclick = run;
   $('#reset').onclick = () => { ticket++; $('#run').disabled = false; S.help[l.id] = 0; setCode(l.s); $('#out').innerHTML = ''; if (!l.free) { $('#hint').hidden = true; $('#sol').hidden = true; } resetStage(l); };
   if (!l.free) {
@@ -191,7 +206,7 @@ async function run() {
   let html = '';
   if (r.win) {
     const got = 3 - (S.help[l.id] || 0), first = !S.done[l.id];
-    S.done[l.id] = Math.max(S.done[l.id] || 0, got); S.days[dayKey()] = (S.days[dayKey()] || 0) + 1; local(); $('#lp').innerHTML = lvBar(); fillBars();
+    S.done[l.id] = Math.max(S.done[l.id] || 0, got); S.days[dayKey()] = (S.days[dayKey()] || 0) + 1; local(); $('#lp').innerHTML = zoneSteps(l);
     const nx = LEVELS[l.n + 1], all = !next();
     html += `<div class="win"><h2>${all && first ? 'You finished the whole course!' : l.i === l.zone.levels.length - 1 ? `${l.zone.name} cleared!` : 'Mission complete!'}</h2><p>You earned ${got} of 3 pearls${got < 3 ? '. Solve it again without help to get all three' : ''}. ${nx && l.i === l.zone.levels.length - 1 ? `Next zone: ${nx.zone.topic}.` : ''}${all ? ' You have finished every level.' : ''}${l.real ? ' Now build your own app like this one. The guide shows how to put it on the internet.' : ''}</p>${l.real ? `<a class="btn" href="${l.real}">Build it for real</a> ` : ''}<a class="btn" id="nx" href="#${nx ? nx.id : 'map'}">${nx ? `Next: ${nx.t}` : 'Back to the map'}</a></div>`;
   }
