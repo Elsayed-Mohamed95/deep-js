@@ -29,5 +29,5 @@ const HERO = `<svg class="scene" viewBox="0 0 1200 560" preserveAspectRatio="xMi
 <g class="bob"><g transform="translate(800 312) scale(1.12)">${ART.sub}</g></g><g fill="#c6f3f2" opacity=".7"><circle cx="776" cy="420" r="8"/><circle cx="752" cy="396" r="5"/><circle cx="764" cy="366" r="4"/></g>
 <g fill="#ff8a6e"><path d="M640 470q22-18 46 0l14-12v26l-14-12q-24 16-46-2z"/><path d="M700 512q16-13 34 0l10-9v19l-10-9q-18 12-34-1z"/></g></svg>`;
 // Small line icons, all drawn the same way.
-const ICON = { lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', check: 'M5 12.5l4.5 4.5L19 7.5', down: 'M6 9l6 6 6-6', up: 'M12 20V5M5 12l7-7 7 7', back: 'M20 12H5M12 5l-7 7 7 7' };
+const ICON = { lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3', check: 'M5 12.5l4.5 4.5L19 7.5', down: 'M6 9l6 6 6-6', up: 'M12 20V5M5 12l7-7 7 7', save: 'M12 4v11M7 10l5 5 5-5M5 20h14', phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 17.5v0', back: 'M20 12H5M12 5l-7 7 7 7' };
 const icon = k => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;

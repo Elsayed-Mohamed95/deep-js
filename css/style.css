@@ -25,6 +25,7 @@ code{font:.9em var(--mono);background:#0003;padding:.1em .35em;border-radius:5px
 .hero h1,header.boot h1{font-size:clamp(40px,6vw,76px);line-height:1;max-width:7em}
 .hero p,header.boot p{font-size:18px;max-width:27em;margin:14px 0 20px;font-weight:600}
 .hero nav{display:flex;flex-wrap:wrap;gap:12px}.hero .btn{min-height:60px;border-radius:16px}.hero .btn:not(.go){background:var(--navy);color:#fff}.hero .btn:not(.go):hover{background:#1f4058}
+.hero .apps{display:flex;flex-wrap:wrap;gap:12px;max-width:none;margin:14px 0 0;padding:0}.hero .apps .btn{min-height:48px;background:#fff;color:var(--navy)}.hero .apps .btn:hover{background:#ffe9d6}
 .hero .go{flex-direction:column;align-items:flex-start;gap:2px;font-size:19px;padding-inline:22px}.hero .go small{font-size:15px;font-weight:600}
 
 /* The dive: one line goes down from zone to zone while the sea gets darker */
@@ -158,6 +159,6 @@ main.boot{padding:24px}
 
 /* Phone app card */
 .get{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:480px;max-height:calc(100vh - 24px);overflow:auto;margin:auto;background:#fff;color:#14283a;border-radius:20px;padding:20px;box-shadow:0 8px 40px #000a}
-.get h2{font-size:24px;margin-bottom:8px}.get ol{margin:0 0 .8em;padding-left:22px}.get li{margin-bottom:4px}
+.get:focus{outline:0}.get h2{font-size:24px;margin-bottom:8px}.get ol{margin:0 0 .8em;padding-left:22px}.get li{margin-bottom:4px}
 .get button:not(.go),.get .btn:not(.go){background:#14283a1f;color:inherit}.get :focus-visible{outline-color:#0a6070}
 .get button,.get .btn{margin:0 4px 8px 0}
