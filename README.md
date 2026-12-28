@@ -21,9 +21,11 @@ Your progress and code are saved only on your device. The website adds visits an
 - `css/`: all styles, and the list of fonts
 - `fonts/`, `icons/`: font files and app icons
 - `sw.js`, `manifest.webmanifest`: let the game work without internet and on the Home Screen
-- `app/`: the Android app and its newest version number
+- `app/`: the Android app, its newest version number, and `files.json`, the list that tells installed apps which game files changed
 - `project/`: the finished app of the final project, and a guide to build your own app
 - `tests/`: the checks to run before every change
+
+After every change to the game, run `npm run app-files` in `tests/`. Installed Android apps then download the change by themselves.
 
 There is nothing to install or build. Open `index.html` in a browser to play. The app in `project/` needs a web server, because browsers block `import` and `fetch` on local files.
 

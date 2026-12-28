@@ -173,19 +173,26 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       const UA = { android: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1' };
       const visit = async (kind, first) => { const c = await browser.newContext({ userAgent: UA[kind], viewport: { width: 393, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', acceptDownloads: true }); if (first) await c.addInitScript(first); const p = await c.newPage(); await p.goto(game); await p.waitForSelector('.hero'); return p; };
       const shot = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); };
-      await open(); assert.equal(await page.locator('.get, #getapp').count(), 0); // a computer gets no offer
+      // A computer gets no question, only the two buttons.
+      await page.evaluate(() => localStorage.clear()); await open(); assert.equal(await page.locator('.get').isVisible(), false);
+      if (process.env.SHOTS) { await page.setViewportSize({ width: 1280, height: 800 }); await shot(page, 'desktop'); }
+      await page.click('.apps [data-app=iphone]'); await page.getByText('Add to Home Screen', { exact: true }).waitFor(); assert.match(await page.locator('.get').innerText(), /on your iPhone/);
+      await page.click('.get [data-app=close]'); assert.equal(await page.evaluate(() => document.activeElement.dataset.app), 'iphone');
+      const [pc] = await Promise.all([page.waitForEvent('download'), page.click('.apps [data-app=android]')]); assert.equal(pc.suggestedFilename(), 'DeepJS.apk');
+      await page.getByText('Install the app').waitFor(); await shot(page, 'desktop-android'); await page.evaluate(() => localStorage.clear());
       const a = await visit('android'); await shot(a, 'android-ask');
       const [file] = await Promise.all([a.waitForEvent('download'), a.click('.get .go')]);
       assert.deepEqual(fs.readFileSync(await file.path()), fs.readFileSync(path.join(ROOT, 'app/DeepJS.apk')));
       await a.getByText('Install the app').waitFor(); await shot(a, 'android-how');
       await a.click('.get [data-app=close]'); assert.equal(await a.locator('.get').isVisible(), false);
       await a.reload(); await a.waitForSelector('.hero'); assert.equal(await a.locator('.get').isVisible(), false);
-      await a.click('#getapp'); assert.equal(await a.locator('.get').isVisible(), true); await a.context().close();
+      await shot(a, 'android-map'); await Promise.all([a.waitForEvent('download'), a.click('.apps [data-app=android]')]); await a.getByText('Install the app').waitFor(); await a.context().close();
       const i = await visit('iphone'); await shot(i, 'iphone-ask'); assert.equal(await i.locator('.get a').count(), 0);
       await i.click('.get .go'); await i.getByText('Add to Home Screen', { exact: true }).waitFor(); await shot(i, 'iphone-how'); await i.context().close();
       const inside = await visit('iphone', () => Object.defineProperty(navigator, 'standalone', { value: true }));
-      assert.equal(await inside.locator('.get, #getapp').count(), 0); await inside.context().close();
+      assert.equal(await inside.locator('.get, .apps').count(), 0); await inside.context().close();
       assert.ok(Number.isInteger(JSON.parse(read('app/version.json')).versionCode));
+      const list = require('./app-files.js'); assert.equal(list.saved(), list.text, 'The game changed. Run npm run app-files, so that the Android app gets the change.');
     }],
     ['18 Offline: the whole game opens without internet, and changes arrive with it', async () => {
       const list = read('sw.js').match(/FILES = \[([\s\S]*?)\]/)[1].match(/'[^']+'/g).map(f => f.slice(1, -1));
