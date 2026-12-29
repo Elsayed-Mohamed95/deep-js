@@ -1,12 +1,11 @@
 {
   "files": {
     "index.html": "c43959befcf77e0ea8180ab1486dee61a24c8e91748deb3f968040a2f800128c",
-    "css/fonts.css": "18fe21cd6b3addfad08c5941e99af7ab9b60fc9149f7d991f5ef04d7d37a2ab6",
-    "css/style.css": "f91ab3e4c48fd1f757023ddcde0800512190fd57a8c84c1d8222d354fc7b4ea0",
-    "fonts/cairo-arabic.woff2": "936e8100d1b2c513e09887be5740d23f59165db9f956869ab6fa2f9124980d8f",
+    "css/fonts.css": "82bb0cddf93eb63c40cb1ce7a8c75b0925a88ce50d66a7a6988b17c937fb4091",
+    "css/style.css": "adb8d376a165f68b2ed69782c1855a0c706aa621f53598ead05c738eabd8d6be",
+    "fonts/el-messiri-arabic.woff2": "36016c8fdf8beedb4f39bb813c709137829dd104e6b3d4131c74671a3379307b",
     "fonts/jetbrains-mono-latin-ext.woff2": "db5ff4db83e580426280e9337a58dc57d3a83784a1b03ad80914651594441d52",
     "fonts/jetbrains-mono-latin.woff2": "83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be",
-    "fonts/lalezar-arabic.woff2": "9206e20a4e535c15b0af841abc77ea351e7649493871802759d35e4a297c91ed",
     "fonts/lilita-one-latin-ext.woff2": "f40903e46b04b3f1f423fd1416e89c17fddaf4c75afc6cb4b2f83c5a487a6db1",
     "fonts/lilita-one-latin.woff2": "d2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704",
     "fonts/nunito-sans-latin-ext.woff2": "c648ee5bfda70d44b9fb628f4114d1cc4f984d050cbb4881052237ede3638a2e",
