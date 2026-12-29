@@ -25,7 +25,7 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
     if (down) return q.socket.destroy();
     const f = served.get(q.url.split('?')[0]);
     if (!f) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(changed && f.endsWith('app.js') ? read('js/app.js').replace('<h1>Dive into JavaScript</h1>', `<h1>${changed}</h1>`) : fs.readFileSync(f));
+    r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(changed && f.endsWith('app.js') ? read('js/app.js').replace("say('Dive into JavaScript')", `'${changed}'`) : fs.readFileSync(f));
   });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
   const ctx = await browser.newContext({ serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [], asked = [];
@@ -304,6 +304,33 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
         if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/numbers-${viewport.width}.png`, fullPage: true });
         await p.click('#leave'); await p.waitForSelector('#signin'); assert.equal(await p.locator('.tile').count(), 0); assert.deepEqual(wrong, []); await c.close();
       }
+    }],
+    ['24 Arabic: every text is translated, all levels still work, and the button changes the language', async () => {
+      const visit = async (locale, viewport = { width: 393, height: 780 }) => { const c = await browser.newContext({ locale, viewport, serviceWorkers: 'block', reducedMotion: 'reduce' }), p = await c.newPage(), wrong = []; p.on('pageerror', e => wrong.push(e.message)); p.on('console', m => { if (m.type() === 'error') wrong.push(m.text()); }); await p.goto(game); await p.waitForSelector('.hero nav'); return [p, wrong]; };
+      const at = p => p.evaluate(() => [document.documentElement.lang, document.documentElement.dir, document.querySelector('h1').textContent]);
+      const [p, wrong] = await visit('ar-EG'); assert.deepEqual(await at(p), ['ar', 'rtl', 'اغطس في JavaScript']);
+      // English players do not download the Arabic lessons or fonts.
+      const [en] = await visit('en-US'); assert.deepEqual(await at(en), ['en', 'ltr', 'Dive into JavaScript']);
+      assert.deepEqual(await en.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /arabic/.test(n))), []);
+      // Every text of the screens and every message of the code runner.
+      const texts = ['app', 'install', 'runner'].flatMap(f => [...read(`js/${f}.js`).matchAll(/\bsay\('([^']*)'/g)].map(m => m[1])), thrown = [...read('js/runner.js').matchAll(/(?:new Error\(|msg: (?:inside \? msg : )?)(['`"])(.+?)\1/g)].map(m => { let i = 0; return m[2].replace(/\$\{(?:[^{}]|\{[^}]*\})*\}/g, () => `{${i++}}`); });
+      assert.ok(texts.length > 90 && thrown.length > 10); assert.deepEqual(await p.evaluate(([a, b]) => [a.filter(t => !ARABIC.ui[t] && !HELLO[t]), b.filter(t => !ARABIC.errors[t])], [texts, thrown]), [[], []]);
+      // The code inside the lessons, the number of checks and everything that is not a word stay the same.
+      const grab = q => q.evaluate(() => LEVELS.map(l => ({ id: l.id, words: [l.t, l.l, l.q, l.h, ...l.c.flatMap(k => Array.isArray(k) ? k[2] ? [k[2]] : [] : [k.t])], code: ['l', 'q', 'h'].map(k => (l[k].match(/<code>.*?<\/code>/g) || []).sort()), rest: JSON.stringify([l.a, l.g, l.d, l.f, l.b, l.c.map(k => Array.isArray(k) ? k.slice(0, 2) : k.m), l.s.replace(/\/\/ .*/g, '')]) })));
+      const E = await grab(en), A = await grab(p), ids = await p.evaluate(() => Object.keys(ARABIC.levels)); assert.deepEqual(ids, E.map(l => l.id)); assert.equal(await p.evaluate(() => ARABIC.zones.length === ZONES.length && ZONES.every(z => /[\u0600-\u06ff]/.test(z.name + z.topic + z.foe + z.about))), true);
+      A.forEach((l, i) => { assert.equal(l.rest, E[i].rest, l.id); assert.equal(l.words.length, E[i].words.length, l.id); for (const w of l.words) assert.match(String(w), /[\u0600-\u06ff]/, l.id); E[i].code.forEach((list, k) => { const left = [...l.code[k]]; for (const c of list) { const n = left.indexOf(c); assert.ok(n >= 0, `${l.id} needs ${c}`); left.splice(n, 1); } }); });
+      const r = await p.evaluate(async () => Promise.all(LEVELS.map(async l => [l.id, (await runCode(l, l.a)).win, (await runCode(l, l.s)).win]))); assert.deepEqual(r.filter(x => !x[1] || x[2]), []);
+      // Every level fits a phone, with the code from left to right.
+      await p.evaluate(() => localStorage.setItem('deepjs1', JSON.stringify({ done: Object.fromEntries(LEVELS.map(l => [l.id, 3])) }))); await p.reload(); await p.waitForSelector('.hero nav');
+      for (const id of [...ids, 'free']) { await p.evaluate(id => { location.hash = id; }, id); await p.waitForFunction(id => document.querySelector('.level') && document.title.startsWith(id === 'free' ? say('Open water') : LEVELS.find(l => l.id === id).t), id); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && getComputedStyle(document.querySelector('#src')).direction === 'ltr'), id); }
+      await p.evaluate(() => { location.hash = 'commands'; }); await p.fill('#src', 'sub.down();'); await p.click('#run'); await p.waitForSelector('.err'); assert.match(await p.locator('.err').innerText(), /السطر 1:.*اصطدمت الغواصة بصخرة/);
+      // The button keeps the level, the code and the choice.
+      await p.click('[data-lang=en]'); await p.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelector('.level')); assert.deepEqual(await at(p), ['en', 'ltr', 'First commands']); assert.equal(await p.inputValue('#src'), 'sub.down();');
+      await p.goto(game); await p.waitForSelector('.hero nav'); await p.click('[data-lang=ar]'); await p.waitForFunction(() => document.documentElement.lang === 'ar' && document.querySelector('.hero nav'));
+      await p.goto(game + 'project/guide-ar.html'); await p.waitForFunction(() => document.querySelectorAll('#files pre').length === 6 && document.querySelectorAll('#files pre')[5].textContent); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(wrong, []);
+      // Without the Arabic file, the game still opens, in English.
+      await p.route('**/arabic.js', q => q.abort()); await p.goto(game); await p.waitForSelector('.hero nav'); assert.deepEqual(await at(p), ['en', 'ltr', 'Dive into JavaScript']);
+      await p.context().close(); await en.context().close();
     }],
   ];
   let bad = 0;
