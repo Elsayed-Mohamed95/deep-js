@@ -18,7 +18,7 @@ Your progress and code are saved only on your device. The website adds visits an
 - `js/app.js`: the screens, the editor and saved progress
 - `js/install.js`: offers the phone app
 - `js/count.js`: counts visits and finished levels, as totals without names
-- `stats/`, `js/stats.js`: the author's private page with the totals, and the database rules behind it
+- `stats/`, `js/stats.js`, `js/stats.ar.js`: the author's private page with the totals, and the database rules behind it
 - `js/art.js`: the drawings
 - `css/`: all styles, and the list of fonts
 - `fonts/`, `icons/`: font files and app icons

@@ -1,9 +1,9 @@
 // The language of the game. English is written in the code itself, Arabic is in arabic.js and loads only when it is needed.
-// A player who has not chosen a language gets Arabic when the browser is in Arabic, and English otherwise.
+// Someone who has not chosen a language gets Arabic when the browser or the page is in Arabic, and English otherwise.
 let LANG = (() => {
   let saved;
   try { saved = localStorage.getItem('deepjs-lang'); } catch {}
-  return saved === 'ar' || saved === 'en' ? saved : /^ar\b/i.test(navigator.language) ? 'ar' : 'en';
+  return saved === 'ar' || saved === 'en' ? saved : /^ar\b/i.test(navigator.language) || document.documentElement.lang === 'ar' ? 'ar' : 'en';
 })();
 const setLang = to => { try { localStorage.setItem('deepjs-lang', to); } catch {} location.reload(); };
 
@@ -27,16 +27,15 @@ function sayError(msg) {
 
 // Calls start when the words of the language are ready. If Arabic does not load, the game opens in English.
 const langReady = (() => {
-  const page = document.documentElement;
+  const page = document.documentElement, file = new URL('arabic.js', document.currentScript.src);
   const show = () => { page.lang = LANG; page.dir = LANG === 'ar' ? 'rtl' : 'ltr'; };
   show();
   if (LANG === 'en') return start => start();
   const title = document.querySelector('.boot h1'), text = document.querySelector('.boot p');
-  title.textContent = say(title.textContent);
-  text.textContent = say(Object.keys(HELLO)[1], text.textContent.match(/\d+/)[0]);
+  if (title) { title.textContent = say(title.textContent); text.textContent = say(Object.keys(HELLO)[1], text.textContent.match(/\d+/)[0]); }
   const loaded = new Promise(done => {
     const s = document.createElement('script');
-    s.src = 'js/arabic.js';
+    s.src = file;
     s.onload = done;
     s.onerror = () => { LANG = 'en'; show(); done(); };
     document.head.append(s);

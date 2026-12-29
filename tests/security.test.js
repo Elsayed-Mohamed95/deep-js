@@ -280,28 +280,35 @@ const listen = f => new Promise(r => { const s = http.createServer(f).listen(0, 
       const html = read('stats/index.html'), csp = html.match(/Security-Policy" content="([^"]*)"/)[1], can = ['/auth/v1/token', '/rest/v1/rpc/read_report'].map(f => SERVER.url + f).join(' ');
       assert.ok(csp.includes("default-src 'none'") && csp.includes(`connect-src ${can};`) && !/unsafe|\*|https?:/.test(csp.replace(can, '')), csp);
       assert.match(html, /noindex/); assert.ok(!/stats\//.test(read('index.html') + read('js/app.js')));
-      for (const viewport of [{ width: 1280, height: 900 }, { width: 393, height: 780 }]) {
+      // The page opens in Arabic. English is there for someone who chose it.
+      const texts = [...read('js/stats.js').matchAll(/\bsay\('([^']*)'/g)].map(m => m[1]), known = read('js/stats.ar.js');
+      assert.ok(texts.length > 40); assert.deepEqual(texts.filter(t => !known.includes(`'${t}': '`)), []);
+      for (const [viewport, lang] of [[{ width: 1280, height: 900 }, 'ar'], [{ width: 393, height: 780 }, 'ar'], [{ width: 1280, height: 900 }, 'en'], [{ width: 393, height: 780 }, 'en']]) {
         const c = await browser.newContext({ viewport, serviceWorkers: 'block' }), p = await c.newPage(), wrong = [];
         p.on('pageerror', e => wrong.push(e.message)); p.on('console', m => { if (/Security Policy/.test(m.text())) wrong.push(m.text()); });
         const days = Array.from({ length: 40 }, (_, i) => ({ day: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), visits: 20 + i * 7 % 23, players: 8 + i * 5 % 11, solved: 40 + i }));
         const totals = await page.evaluate(() => { const t = { visitor: 900, player: 400, 'device:computer': 500, 'device:android': 300, 'device:iphone': 100 }; LEVELS.forEach((l, n) => { t['start:' + l.id] = Math.round(400 * .97 ** n); t['solve:' + l.id] = Math.round(400 * .97 ** (n + 1)) - (n % 9 === 5 ? 6 : 0); t['answer:' + l.id] = n % 7; }); return t; });
-        let status = 403;
+        let status = 403; const shot = async (p, n) => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}-${lang}-${viewport.width}.png`, fullPage: true }); };
         const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type' };
         await c.route(SERVER.url + '/**', q => {
           const r = q.request(); if (r.method() === 'OPTIONS') return q.fulfill({ status: 200, headers: cors });
           if (r.url().includes('/auth/')) { const ok = r.postDataJSON().password === 'right'; return q.fulfill({ status: ok ? 200 : 400, headers: cors, json: ok ? { access_token: 'TOKEN' } : {} }); }
           assert.equal(r.headers().authorization, 'Bearer TOKEN'); return q.fulfill({ status, headers: cors, json: status === 200 ? { today: days.at(-1).day, totals, days } : {} });
         });
-        await p.goto(game + 'stats/index.html'); assert.equal(await p.locator('.tile').count(), 0);
+        await p.goto(game + 'stats/index.html'); await p.waitForFunction(() => document.querySelector('#lang').textContent); assert.equal(await p.evaluate(() => document.documentElement.dir), 'rtl'); await shot(p, 'sign-in');
+        if (lang === 'en') { await p.click('#lang'); await p.waitForFunction(() => document.documentElement.dir === 'ltr' && document.querySelector('#lang').textContent); assert.equal(await p.locator('h1').innerText(), 'Deep JS numbers'); }
+        assert.equal(await p.locator('.tile').count(), 0);
         const go = async word => { await p.fill('#email', 'me@example.com'); await p.fill('#password', word); await p.click('#signin button'); };
         await p.fill('#password', 'x'); await p.check('#peek'); assert.equal(await p.getAttribute('#password', 'type'), 'text'); await p.uncheck('#peek'); assert.equal(await p.getAttribute('#password', 'type'), 'password');
-        await go('wrong'); await p.getByText('The email or password is wrong.').waitFor();
-        await go('right'); await p.getByText('not the owner').waitFor(); assert.equal(await p.locator('.tile').count(), 0); status = 200;
+        await go('wrong'); await p.getByText(lang === 'ar' ? 'البريد الإلكتروني أو كلمة المرور خطأ.' : 'The email or password is wrong.').waitFor();
+        await go('right'); await p.getByText(lang === 'ar' ? 'ليس صاحب الإحصائيات' : 'not the owner').waitFor(); assert.equal(await p.locator('.tile').count(), 0); status = 200;
         await go('right'); await p.waitForSelector('.tile'); assert.match(await p.locator('.tile').first().innerText(), /900/);
+        // In Arabic, no English words are left, except names and code.
+        if (lang === 'ar') assert.deepEqual([...new Set((await p.evaluate(() => document.querySelector('#stats').innerText)).match(/[A-Za-z]{4,}/g))].filter(w => !['Deep', 'JavaScript'].includes(w)), []);
         assert.equal(await p.locator('.cols-day').first().locator('span').count(), 30); await p.click('[data-days="7"]'); assert.equal(await p.locator('.cols-day').first().locator('span').count(), 7); await p.click('[data-days="30"]');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.ok(!/TOKEN|right|me@/.test(await p.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]))));
-        if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/numbers-${viewport.width}.png`, fullPage: true });
+        await shot(p, 'numbers');
         await p.click('#leave'); await p.waitForSelector('#signin'); assert.equal(await p.locator('.tile').count(), 0); assert.deepEqual(wrong, []); await c.close();
       }
     }],
