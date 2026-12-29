@@ -159,20 +159,20 @@ function buildWorker(level, code) {
 }
 
 const EXPLAIN = [
-  [/(\S+) is not defined/, m => `JavaScript does not know the name “${m[1]}”. Check the spelling and capital letters, and that you created it. Text needs quotes.`],
-  [/Assignment to constant/, () => 'You tried to change a const. Use let for values that change.'],
-  [/before initialization/, () => 'You used a variable above the line that creates it.'],
-  [/has already been declared/, () => 'This name was created twice. Write const or let only the first time.'],
-  [/(\S+) is not a function/, m => `“${m[1]}” is not something you can call with (). Check the spelling.`],
-  [/properties of (undefined|null)/, m => `The value before the dot is ${m[1]}, so it has nothing inside.`],
-  [/Maximum call stack/, () => 'The function calls itself forever. Add a case where it stops.'],
-  [/Cannot use import statement/, () => 'Write it like this: import { name } from "./file.js";'],
-  [/Unexpected token 'export'/, () => 'Write export in front of function, const or class, like this: export function go() { }'],
-  [/await is only valid/, () => 'Put async before the function that uses await.'],
+  [/(\S+) is not defined/, m => say('JavaScript does not know the name “{0}”. Check the spelling and capital letters, and that you created it. Text needs quotes.', m[1])],
+  [/Assignment to constant/, () => say('You tried to change a const. Use let for values that change.')],
+  [/before initialization/, () => say('You used a variable above the line that creates it.')],
+  [/has already been declared/, () => say('This name was created twice. Write const or let only the first time.')],
+  [/(\S+) is not a function/, m => say('“{0}” is not something you can call with (). Check the spelling.', m[1])],
+  [/properties of (undefined|null)/, m => say('The value before the dot is {0}, so it has nothing inside.', m[1])],
+  [/Maximum call stack/, () => say('The function calls itself forever. Add a case where it stops.')],
+  [/Cannot use import statement/, () => say('Write it like this: {0}', 'import { name } from "./file.js";')],
+  [/Unexpected token 'export'/, () => say('Write export in front of function, const or class, like this: {0}', 'export function go() { }')],
+  [/await is only valid/, () => say('Put async before the function that uses await.')],
 ];
 function explain(err) {
   for (const [re, f] of EXPLAIN) { const m = err.msg.match(re); if (m) return f(m); }
-  return err.name === 'SyntaxError' ? 'JavaScript could not read the code. Look for a missing bracket, quote or comma on this line or the one above.' : '';
+  return err.name === 'SyntaxError' ? say('JavaScript could not read the code. Look for a missing bracket, quote or comma on this line or the one above.') : '';
 }
 
 // Never trust the worker: rebuild its message from plain text, whole numbers and true/false only.

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noai, noimageai">
+<meta name="tdm-reservation" content="1">
+<title>ابنِ تطبيقك الحقيقي | Deep JS</title>
+<meta name="description" content="انشر تطبيق JavaScript صغيرًا من صنعك على الإنترنت، خطوة بخطوة.">
+<meta name="author" content="Elsayed-Mohamed95">
+<meta name="theme-color" content="#0b152c">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<main class="guide">
+<p><a class="btn" href="../index.html#map">العودة إلى اللعبة</a> <a class="btn lang" href="guide.html" lang="en">English</a></p>
+<h1>ابنِ تطبيقك الحقيقي</h1>
+<p>لقد بنيت Fish finder في اللعبة. الآن اكتب تطبيقك الخاص مثله، عن شيء تحبه، مثل الأفلام أو فرق كرة القدم أو الوصفات. ثم انشره على الإنترنت بعنوان خاص بك. هذا مجاني، ويمكنك أن تفعله من المتصفح على حاسوب أو هاتف.</p>
+<p><a class="btn go" href="index.html">شاهد التطبيق النهائي</a></p>
+
+<h2>1. جهّز مكانًا لملفاتك</h2>
+<ol>
+<li>سجّل الدخول في <a href="https://github.com" rel="noopener noreferrer">github.com</a>، أو أنشئ حسابًا مجانيًا.</li>
+<li>أنشئ مستودعًا جديدًا (<b>New repository</b>). المستودع مجلد لمشروع واحد. أعطه اسمًا قصيرًا، مثل <code>film-finder</code>.</li>
+<li>اختر <b>Public</b>، وفعّل <b>Add README</b>، واضغط <b>Create repository</b>. كلمة Public معناها أن أي شخص يستطيع قراءة الملفات، فلا تضع فيها كلمات مرور أبدًا.</li>
+</ol>
+
+<h2>2. اكتب ملفاتك الستة</h2>
+<p>في مستودعك اضغط <b>Add file</b>، ثم <b>Create new file</b>. اكتب اسم الملف، واكتب كودك، ثم اضغط <b>Commit changes</b>. كرّر هذا مرة لكل ملف. يجب أن تتطابق الأسماء تمامًا، وبحروف صغيرة.</p>
+<p>هذه ملفات Fish finder الستة، حتى ترى كيف تعمل معًا. وهي ملك لصاحب Deep JS. تعلّم منها، لكن اكتب كودك بنفسك ولا تنشر نسخة منها.</p>
+<div id="files"></div>
+
+<h2>3. انشره على الإنترنت</h2>
+<ol>
+<li>في مستودعك افتح <b>Settings</b>، ثم <b>Pages</b>.</li>
+<li>تحت <b>Source</b> اختر <b>Deploy from a branch</b>.</li>
+<li>اختر الفرع <b>main</b> والمجلد <b dir="ltr">/ (root)</b>، ثم اضغط <b>Save</b>.</li>
+<li>انتظر حتى 10 دقائق، ثم افتح إعدادات Pages مرة أخرى واضغط <b>Visit site</b>.</li>
+</ol>
+
+<h2>إذا لم يعمل</h2>
+<ul>
+<li><b>الصفحة تقول "Loading..." ولا تتغير أبدًا:</b> اسم أحد الملفات خطأ أو في ملف <code>.js</code> خطأ. على الحاسوب اضغط F12 وافتح <b>Console</b> لتقرأ الخطأ.</li>
+<li><b>الصفحة تقول إن البيانات لم تُحمَّل:</b> تأكد أن ملف <code>.json</code> موجود ولا تنقصه فاصلة.</li>
+<li><b>فتحت <code>index.html</code> من حاسوبك:</b> المتصفحات لا تسمح بـ import و fetch هناك. استخدم العنوان الذي تعطيه GitHub Pages.</li>
+</ul>
+
+<h2>أفكار لتحسينه</h2>
+<ol>
+<li>أضف عناصر أكثر إلى ملف <code>.json</code>. لا تحتاج إلى تغيير أي JavaScript.</li>
+<li>رتّب القائمة، مثلًا حسب الاسم أو السنة. تستطيع <code>sort</code> أن تفعل ذلك.</li>
+<li>ابحث مع كل ضغطة مفتاح. استمع إلى <code>"input"</code> على الخانة بدل <code>"click"</code> على الزر.</li>
+</ol>
+</main>
+<script src="guide.js"></script>
+</body>
+</html>

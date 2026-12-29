@@ -1,6 +1,6 @@
 # Deep JS
 
-A free browser game that teaches JavaScript, from your first line of code to advanced topics. You write real code to steer a submarine and beat sea creatures across 114 levels.
+A free browser game that teaches JavaScript, from your first line of code to advanced topics. You write real code to steer a submarine and beat sea creatures across 114 levels. The game speaks English and Arabic.
 
 **Play it:** https://elsayed-mohamed95.github.io/deep-js/
 
@@ -11,7 +11,9 @@ Your progress and code are saved only on your device. The website adds visits an
 ## Files
 
 - `index.html`: the page that loads the game
-- `js/levels.js`: every lesson, task and check
+- `js/levels.js`: every lesson, task and check, in English
+- `js/arabic.js`: the same words in Arabic, for the lessons and the screens
+- `js/lang.js`: chooses the language and puts the Arabic words in place
 - `js/runner.js`: runs the player's code safely in a Web Worker
 - `js/app.js`: the screens, the editor and saved progress
 - `js/install.js`: offers the phone app
@@ -24,6 +26,8 @@ Your progress and code are saved only on your device. The website adds visits an
 - `app/`: the Android app, its newest version number, and `files.json`, the list that tells installed apps which game files changed
 - `project/`: the finished app of the final project, and a guide to build your own app
 - `tests/`: the checks to run before every change
+
+A new or changed text needs its Arabic in `js/arabic.js` too. The checks say what is missing.
 
 After every change to the game, run `npm run app-files` in `tests/`. Installed Android apps then download the change by themselves.
 
