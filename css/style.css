@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--sun:#ffcf33;--sun-edge:#b87c0c;--mint:#7fe3d0;--coral:#ff7a66;--ink:#f2fbfc;--soft:#d9eef3;--navy:#12293a;--sea:#08687a;--deep:#07131f;--z:#0a7486;--mono:"JetBrains Mono","Cairo",ui-monospace,Menlo,Consolas,monospace;--body:"Nunito Sans","Cairo",system-ui,sans-serif;--head:"Lilita One","Lalezar","Arial Rounded MT Bold",system-ui,sans-serif}
+:root{color-scheme:dark;--sun:#ffcf33;--sun-edge:#b87c0c;--mint:#7fe3d0;--coral:#ff7a66;--ink:#f2fbfc;--soft:#d9eef3;--navy:#12293a;--sea:#08687a;--deep:#07131f;--z:#0a7486;--mono:"JetBrains Mono","El Messiri",ui-monospace,Menlo,Consolas,monospace;--body:"Nunito Sans","El Messiri",system-ui,sans-serif;--head:"Lilita One","El Messiri","Arial Rounded MT Bold",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
@@ -172,5 +172,6 @@ main.boot{padding:24px}
 
 /* Arabic: the pictures and the back arrow turn around, and letters with dots need more room between the lines. */
 [dir=rtl] .scene,[dir=rtl] .bar .btn .icon{transform:scaleX(-1)}
-[lang=ar] :is(h1,h2,h3){line-height:1.25}
+/* Titles are bold in Arabic. The English title font has one weight, so it must not be thickened. */
+[lang=ar] :is(h1,h2,h3){font-weight:700;font-synthesis:none;line-height:1.3}
 [lang=ar] body{line-height:1.75}

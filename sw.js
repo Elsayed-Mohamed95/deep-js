@@ -2,7 +2,7 @@
 const CACHE = 'deepjs';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/fonts.css', 'css/style.css', 'js/lang.js', 'js/levels.js', 'js/arabic.js', 'js/runner.js', 'js/art.js', 'js/install.js', 'js/count.js', 'js/app.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-apple.png',
-  'fonts/cairo-arabic.woff2', 'fonts/lalezar-arabic.woff2', 'fonts/jetbrains-mono-latin-ext.woff2', 'fonts/jetbrains-mono-latin.woff2', 'fonts/lilita-one-latin-ext.woff2',
+  'fonts/el-messiri-arabic.woff2', 'fonts/jetbrains-mono-latin-ext.woff2', 'fonts/jetbrains-mono-latin.woff2', 'fonts/lilita-one-latin-ext.woff2',
   'fonts/lilita-one-latin.woff2', 'fonts/nunito-sans-latin-ext.woff2', 'fonts/nunito-sans-latin.woff2',
   'project/index.html', 'project/guide.html', 'project/guide-ar.html', 'project/guide.js', 'project/main.js', 'project/data.js', 'project/page.js', 'project/style.css', 'project/fish.json'];
 addEventListener('install', e => {
